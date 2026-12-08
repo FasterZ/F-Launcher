@@ -1,0 +1,1201 @@
+{
+  "layout": {
+    "sections": [
+      {
+        "key": "hero",
+        "visible": true
+      },
+      {
+        "key": "loaders",
+        "visible": true
+      },
+      {
+        "key": "features",
+        "visible": true
+      },
+      {
+        "key": "ingame",
+        "visible": true
+      },
+      {
+        "key": "rust",
+        "visible": true
+      },
+      {
+        "key": "smallthings",
+        "visible": true
+      },
+      {
+        "key": "servers",
+        "visible": true
+      },
+      {
+        "key": "partners",
+        "visible": true
+      },
+      {
+        "key": "news",
+        "visible": true
+      },
+      {
+        "key": "changelog",
+        "visible": true
+      },
+      {
+        "key": "faq",
+        "visible": true
+      },
+      {
+        "key": "cta",
+        "visible": true
+      }
+    ]
+  },
+  "site": {
+    "name": "F Launcher",
+    "title": "F Launcher — Free Minecraft Launcher for Windows & Linux",
+    "description": "Free Minecraft launcher for Windows and Linux. All versions, Fabric, Forge, NeoForge, Modrinth & CurseForge mods, HUD mods and free server hosting.",
+    "url": "https://www.flauncher.site",
+    "keywords": "F Launcher, free Minecraft launcher, Minecraft launcher, Fabric, Forge, NeoForge, Quilt, Modrinth, CurseForge, mod launcher, Minecraft server hosting, HUD mods",
+    "ogImage": "/static/img/og.png",
+    "twitter": "@flauncher",
+    "verification": "",
+    "accent": "#1f6bff",
+    "defaultTheme": "dark",
+    "nav": [
+      {
+        "label": "Features",
+        "href": "/#features"
+      },
+      {
+        "label": "In game",
+        "href": "/#ingame"
+      },
+      {
+        "label": "Servers",
+        "href": "/#servers"
+      },
+      {
+        "label": "Changes",
+        "href": "/#changelog"
+      },
+      {
+        "label": "Support",
+        "href": "/support"
+      }
+    ],
+    "navExtra": [
+      {
+        "label": "News",
+        "href": "/news"
+      },
+      {
+        "label": "Download",
+        "href": "/download"
+      }
+    ],
+    "headerCta": {
+      "label": "Download",
+      "href": "/download",
+      "enabled": true
+    },
+    "signin": {
+      "label": "Sign in",
+      "href": "/login",
+      "enabled": true
+    }
+  },
+  "hero": {
+    "title": [
+      "THE BEST FREE",
+      "MINECRAFT",
+      "LAUNCHER."
+    ],
+    "lede": "Play every Minecraft version with Fabric, Forge, NeoForge and Quilt, plus Modrinth & CurseForge mods, in-game HUD mods, friends and free server hosting in one fast app.",
+    "primary": {
+      "label": "Download",
+      "href": "/download"
+    },
+    "image": "/static/img/hero.webp",
+    "imageAlt": "F Launcher mascot: a blocky character with a carved pumpkin helm, green cloak and diamond sword",
+    "footLeft": "MC <b>1.8, 1.12, 1.16 to 26.3</b>",
+    "footLinks": [
+      {
+        "label": "Explore features",
+        "href": "/#features"
+      },
+      {
+        "label": "Rust core",
+        "href": "/#rust"
+      }
+    ],
+    "footRight": "<b>100+</b> Minecraft versions · <b>5</b> mod loaders · Free forever"
+  },
+  "loaders": {
+    "label": "Works with the loaders and libraries you already use",
+    "items": [
+      {
+        "name": "Vanilla",
+        "icon": "vanilla"
+      },
+      {
+        "name": "Fabric",
+        "icon": "fabric"
+      },
+      {
+        "name": "Forge",
+        "icon": "forge"
+      },
+      {
+        "name": "NeoForge",
+        "icon": "neoforge"
+      },
+      {
+        "name": "Quilt",
+        "icon": "quilt"
+      },
+      {
+        "name": "Modrinth",
+        "icon": "modrinth"
+      },
+      {
+        "name": "CurseForge",
+        "icon": "curseforge"
+      }
+    ]
+  },
+  "features": {
+    "title": "One launcher. Everything you play.",
+    "sub": "Instances, mods, skins, friends and servers in the same window, made to stay out of your way.",
+    "tabs": [
+      {
+        "id": "play",
+        "label": "Play",
+        "sub": "Instances in one click",
+        "icon": "cursor",
+        "h": "Every version, every loader, one click to play.",
+        "p": "Make an instance for any Minecraft release or snapshot with Vanilla, Fabric, Forge, NeoForge or Quilt. F Launcher installs the loader and the right Java for you.",
+        "checks": [
+          "From the classic 1.x line to the newest 26.x releases",
+          "Java 8, 17, 21 and 25 installed automatically",
+          "Import instances from other launchers"
+        ],
+        "chips": [
+          "100+ versions",
+          "5 loaders",
+          "Instant import"
+        ],
+        "mock": {
+          "tag": "FABRIC 1.21.4",
+          "title": "26.2 Fabric",
+          "meta": "4 mods · 1.21.4 · Ready to play",
+          "action": "LAUNCH"
+        }
+      },
+      {
+        "id": "discover",
+        "label": "Discover",
+        "sub": "Mods and modpacks",
+        "icon": "cube",
+        "h": "Find a mod. Install it. Go play.",
+        "p": "Discover searches Modrinth and CurseForge at the same time, so you never tab out to a browser to grab a dependency again.",
+        "checks": [
+          "Modrinth and CurseForge searched together",
+          "Dependencies offered before you install",
+          "Update checks for every mod you run"
+        ],
+        "chips": [
+          "40k+ mods",
+          "Modpacks",
+          "Auto-updates"
+        ],
+        "mock": {
+          "tag": "MODRINTH + CURSEFORGE",
+          "title": "Sodium 0.6.13",
+          "meta": "48M downloads · Fabric 1.21.4 · Free",
+          "action": "INSTALL"
+        }
+      },
+      {
+        "id": "skins",
+        "label": "Skins",
+        "sub": "Your skin, everywhere",
+        "icon": "shirt",
+        "h": "One skin. Every instance.",
+        "p": "Upload a skin once and every instance wears it, on every server you join. No more dropping files into a dozen mod folders.",
+        "checks": [
+          "Upload a skin and wear it everywhere",
+          "HD skins, slim or classic models",
+          "Synced to your account, not a folder"
+        ],
+        "chips": [
+          "HD skins",
+          "Slim + classic",
+          "Cloud sync"
+        ],
+        "mock": {
+          "tag": "SKIN LOCKER",
+          "title": "Your skin",
+          "meta": "HD · Classic model · Synced",
+          "action": "APPLY"
+        }
+      },
+      {
+        "id": "relay",
+        "label": "Relay",
+        "sub": "Friends and chat",
+        "icon": "chat",
+        "h": "Your friends, one click away.",
+        "p": "See who is online and where they are playing, then join them without asking for an IP. Voice and text live in the same window as the game.",
+        "checks": [
+          "See where friends are playing right now",
+          "Voice and text without leaving the launcher",
+          "Join a friend’s server straight from chat"
+        ],
+        "chips": [
+          "Voice",
+          "Group chat",
+          "Presence"
+        ],
+        "mock": {
+          "tag": "RELAY · 12 ONLINE",
+          "title": "Friends",
+          "meta": "3 playing on CubeCraft",
+          "action": "JOIN"
+        }
+      },
+      {
+        "id": "hosting",
+        "label": "Hosting",
+        "sub": "Free servers",
+        "icon": "server",
+        "h": "A server that is already running.",
+        "p": "Turn any instance into a world your friends can join. F Launcher keeps it online, backs it up and updates it while you sleep.",
+        "checks": [
+          "Free server for your friend group",
+          "One click from an instance to a live server",
+          "Automatic backups and version updates"
+        ],
+        "chips": [
+          "Free",
+          "24/7",
+          "Auto-backups"
+        ],
+        "mock": {
+          "tag": "FREE HOSTING",
+          "title": "SMP 1.21.4",
+          "meta": "8 players · Online 6d 14h",
+          "action": "START"
+        }
+      },
+      {
+        "id": "servers",
+        "label": "Servers",
+        "sub": "Find a place to play",
+        "icon": "compass",
+        "h": "Somewhere to play, tonight.",
+        "p": "A curated list of servers with live player counts, filtered by version, tags and region, saved to your favourites.",
+        "checks": [
+          "Curated servers with live player counts",
+          "Filter by version, tags and region",
+          "Save favourites and join in one click"
+        ],
+        "chips": [
+          "Live counts",
+          "Filters",
+          "Favourites"
+        ],
+        "mock": {
+          "tag": "SERVERS · 8,412 ONLINE",
+          "title": "CubeCraft",
+          "meta": "547 playing · 1.20+ · Minigames",
+          "action": "PLAY"
+        }
+      }
+    ],
+    "mock": {
+      "search": "Search anything…",
+      "instanceName": "F Launcher",
+      "instances": [
+        {
+          "name": "26.2 Fabric",
+          "meta": "1.21.4"
+        },
+        {
+          "name": "All the Mods 10",
+          "meta": "NeoForge"
+        },
+        {
+          "name": "1.8.9 PvP",
+          "meta": "Forge"
+        },
+        {
+          "name": "Vanilla Snap",
+          "meta": "26w44a"
+        }
+      ],
+      "quickJoinTitle": "QUICK JOIN",
+      "quickJoin": [
+        {
+          "name": "CubeCraft",
+          "meta": "547 playing"
+        },
+        {
+          "name": "Wynncraft",
+          "meta": "1,329 playing"
+        },
+        {
+          "name": "PikaNetwork",
+          "meta": "998 playing"
+        },
+        {
+          "name": "ManaCube",
+          "meta": "1,138 playing"
+        },
+        {
+          "name": "Jartex",
+          "meta": "585 playing"
+        },
+        {
+          "name": "CWR Esports",
+          "meta": "72 playing"
+        }
+      ]
+    },
+    "stats": [
+      {
+        "value": 100,
+        "suffix": "+",
+        "label": "Minecraft versions"
+      },
+      {
+        "value": 40,
+        "suffix": "k+",
+        "label": "mods and modpacks"
+      },
+      {
+        "value": 5,
+        "suffix": "",
+        "label": "mod loaders, one app"
+      },
+      {
+        "value": 2,
+        "suffix": "",
+        "label": "platforms, Windows and Linux"
+      }
+    ]
+  },
+  "ingame": {
+    "eyebrow": "In game",
+    "title": "F Launcher comes into the game with you.",
+    "text": "Press a key in game for HUD mods and settings. Move a widget, flip a mod on or off, or turn on keystrokes without alt-tabbing out of the match.",
+    "chips": [
+      "Keystrokes",
+      "CPS and FPS",
+      "Coordinates",
+      "Armour status",
+      "Potion timers",
+      "Zoom"
+    ],
+    "image": "/static/img/landscape.webp",
+    "captions": [
+      "Place HUD widgets anywhere on screen.",
+      "Turn mods on and off without leaving the server."
+    ],
+    "mainPanel": {
+      "title": "MODS",
+      "meta": "3 enabled",
+      "items": [
+        {
+          "name": "Sodium",
+          "state": "ON"
+        },
+        {
+          "name": "Lithium",
+          "state": "ON"
+        },
+        {
+          "name": "Iris",
+          "state": "ON"
+        },
+        {
+          "name": "Zoom",
+          "state": "ON"
+        },
+        {
+          "name": "Keystrokes",
+          "state": "OFF"
+        },
+        {
+          "name": "CPS",
+          "state": "OFF"
+        }
+      ]
+    }
+  },
+  "rust": {
+    "badgeNew": "New",
+    "badge": "Experimental",
+    "title": "The F Launcher core,<br>rebuilt in Rust.",
+    "text": "The launcher, updater and in-game HUD now ship as a single Rust binary. No bundled runtime to install, a cold start under a second, and the same instances, mods and settings you already have.",
+    "primary": {
+      "label": "Meet the Rust core",
+      "href": "/download"
+    },
+    "secondary": {
+      "label": "Report a bug",
+      "href": "/#faq"
+    },
+    "fine": "Built on the work of the open-source Rust ecosystem. Thank you to everyone who filed a bug.",
+    "cards": [
+      {
+        "title": "Rebuilt in Rust",
+        "text": "An engine written from the ground up in Rust: no Java needed to open the launcher, and it starts fast on old laptops too."
+      },
+      {
+        "title": "Everything in one process",
+        "text": "The HUD and its editor, Relay chat, the music player and the F Launcher menus share the same window."
+      },
+      {
+        "title": "Experimental",
+        "text": "Still rough in places. Found a bug? Tell us on Discord and we fix it."
+      }
+    ]
+  },
+  "smallthings": {
+    "title": "Small things that add up.",
+    "items": [
+      {
+        "icon": "wrench",
+        "title": "Crash fixes",
+        "text": "When the game crashes, F Launcher reads the log, finds the cause and offers a fix you can apply in one click."
+      },
+      {
+        "icon": "bolt",
+        "title": "Fast by default",
+        "text": "Fabric instances start with Sodium and friends, so frames stay high without any setup."
+      },
+      {
+        "icon": "sliders",
+        "title": "HUD mods in game",
+        "text": "Keystrokes, CPS, FPS, coordinates, armour status and more, placed where you want them."
+      },
+      {
+        "icon": "shirt",
+        "title": "Skins, not folders",
+        "text": "Upload a skin once and every instance wears it. HD skins, slim or classic, synced to your account."
+      },
+      {
+        "icon": "chat",
+        "title": "Voice and chat",
+        "text": "Talk to friends from the launcher or in game, and see where they are playing."
+      },
+      {
+        "icon": "heart",
+        "title": "Free for everyone",
+        "text": "Every launcher feature is free: no paywalls, no ads, no locked settings. Just download and play."
+      }
+    ]
+  },
+  "servers": {
+    "eyebrow": "Servers",
+    "title": "Somewhere to play, tonight.",
+    "items": [
+      {
+        "name": "CWR Esports",
+        "initials": "CW",
+        "color": "#b3282d",
+        "playing": "72",
+        "version": "1.20+",
+        "desc": "Massive Economy SMP with player shops, spawners, Lifesteal PvP and competitive Practice duels.",
+        "tags": [
+          "Economy",
+          "Lifesteal",
+          "Practice"
+        ],
+        "ip": "mc.cwresports.lk"
+      },
+      {
+        "name": "CubeCraft",
+        "initials": "CC",
+        "color": "#2f9e44",
+        "playing": "547",
+        "version": "1.20+",
+        "desc": "Eggwars, SkyWars, Parkour and seasonal minigames.",
+        "tags": [
+          "Minigames"
+        ],
+        "ip": "play.cubecraft.net"
+      },
+      {
+        "name": "Wynncraft",
+        "initials": "W",
+        "color": "#5c4b8a",
+        "playing": "1,329",
+        "version": "1.12+",
+        "desc": "A full MMORPG with quests, dungeons, classes and a huge custom map.",
+        "tags": [
+          "RPG"
+        ],
+        "ip": "play.wynncraft.com"
+      },
+      {
+        "name": "PikaNetwork",
+        "initials": "PK",
+        "color": "#c9821f",
+        "playing": "998",
+        "version": "1.8+",
+        "desc": "Bed Wars, Practice, Skyblock and Factions.",
+        "tags": [
+          "Minigames",
+          "PvP"
+        ],
+        "ip": "play.pika-network.net"
+      },
+      {
+        "name": "ManaCube",
+        "initials": "MC",
+        "color": "#2b6cb0",
+        "playing": "1,138",
+        "version": "1.8+",
+        "desc": "Skyblock, Prison, Parkour and Survival.",
+        "tags": [
+          "Skyblock",
+          "Prison"
+        ],
+        "ip": "play.manacube.com"
+      },
+      {
+        "name": "Jartex",
+        "initials": "JX",
+        "color": "#3a4a63",
+        "playing": "585",
+        "version": "1.8+",
+        "desc": "Bed Wars, Practice, Skyblock and Prison.",
+        "tags": [
+          "Minigames",
+          "PvP"
+        ],
+        "ip": "play.jartexnetwork.com"
+      }
+    ]
+  },
+  "partners": {
+    "eyebrow": "Partners",
+    "title": "The people we build with.",
+    "linkLabel": "All partners",
+    "linkHref": "/#partners",
+    "card": {
+      "kicker": "Hosting partner",
+      "name": "Server partners",
+      "title": "Give players a server that is already warm.",
+      "text": "Partners get a listing inside F Launcher with live player counts and one-click joins straight into a matching instance. Ryzen nodes, NVMe storage and always-on DDoS protection on your side of the wire.",
+      "chips": [
+        "Ryzen nodes",
+        "NVMe storage",
+        "Always-on DDoS protection",
+        "One-click join"
+      ],
+      "primary": {
+        "label": "Apply as a partner",
+        "href": "/download"
+      },
+      "secondary": {
+        "label": "Read the guidelines",
+        "href": "/#partners"
+      }
+    }
+  },
+  "news": {
+    "title": "What’s new",
+    "linkLabel": "All news",
+    "items": [
+      {
+        "slug": "rust-core-is-here",
+        "title": "The Rust core is here: F Launcher rebuilt, free for everyone",
+        "category": "Announcement",
+        "date": "2026-11-08",
+        "cover": "/static/img/news-1.webp",
+        "excerpt": "Startup, updates and the in-game HUD now run on a single Rust binary, and every feature stays free.",
+        "body": "Today we are shipping the biggest change to F Launcher since the first build.\n\nThe launcher, the updater and the in-game HUD now run as one Rust binary. That means no bundled Java runtime to install just to open the app, a cold start measured in milliseconds, and a single place where crashes and fixes are reported.\n\nNothing about your instances changes. Your worlds, mods, skins and settings stay where they are — the new core reads the same folders the old one did.\n\nIt is still experimental in a few places. If something looks wrong, tell us on Discord and we will fix it.",
+        "published": true,
+        "featured": true
+      },
+      {
+        "slug": "flauncher-7-launches-november-1",
+        "title": "F Launcher 7 launches November 1",
+        "category": "Announcement",
+        "date": "2026-10-25",
+        "cover": "/static/img/news-2.webp",
+        "excerpt": "Every version, every loader, one window — with the HUD editor, Relay and free hosting out of the box.",
+        "body": "F Launcher 7 lands on November 1 for Windows and Linux.\n\nThis release folds the HUD editor, Relay chat and free server hosting into the same window as your instances, so you can go from opening the launcher to being in a world with friends in a couple of clicks.\n\nAuto-update will move everyone over. Portable builds keep working as before.",
+        "published": true,
+        "featured": false
+      },
+      {
+        "slug": "invite-rewards-are-live",
+        "title": "Invite rewards are live",
+        "category": "Feature",
+        "date": "2026-11-15",
+        "cover": "/static/img/news-3.webp",
+        "excerpt": "Bring a friend, both unlock the Founder tag, and you keep it permanently.",
+        "body": "Invites are now tracked in your account.\n\nWhen a friend joins through your link and plays for an hour, you both unlock the Founder tag. It is not a subscription: once you have it, it never expires.\n\nYou can find your invite link in the account panel of the launcher.",
+        "published": true,
+        "featured": false
+      }
+    ]
+  },
+  "changelog": {
+    "titleA": "Always improving.",
+    "titleB": "Always evolving.",
+    "text": "Frequent updates shipped directly through auto-update, driven by player feedback and community bug reports.",
+    "button": {
+      "label": "View full changelog",
+      "href": "/#changelog"
+    },
+    "entries": [
+      {
+        "date": "Nov 26, 2026",
+        "title": "F Launcher v7.0.110",
+        "version": "v7.0.110",
+        "text": "Startup now runs through the Rust core. · Download and open the verified installer from the upgrade screen."
+      },
+      {
+        "date": "Nov 21, 2026",
+        "title": "F Launcher v7.0.109",
+        "version": "v7.0.109",
+        "text": "feat(voice+relay): allow launcher sessions on /v1/voice, drop deafened audio, unlock in-game group creation · perf: eliminate CSS box-shadow/left repaints, lazy-cache mod icons…"
+      },
+      {
+        "date": "Nov 21, 2026",
+        "title": "F Launcher v7.0.108",
+        "version": "v7.0.108",
+        "text": "fix(test): guard window.addEventListener in SSR/Node tests and preserve launcher view contracts · SHA-256 checksums"
+      },
+      {
+        "date": "Nov 21, 2026",
+        "title": "F Launcher v7.0.106",
+        "version": "v7.0.106",
+        "text": "Maintenance release. · SHA-256 checksums"
+      }
+    ]
+  },
+  "faq": {
+    "badge": "FAQ",
+    "title": "Questions, answered.",
+    "sub": "Everything you need to know about F Launcher, versions, mods, accounts and platforms.",
+    "help": {
+      "title": "Still have a question?",
+      "text": "Reach the team and community on Discord, or browse common crash & account fixes.",
+      "primary": {
+        "label": "Ask on Discord",
+        "href": "/download"
+      },
+      "secondary": {
+        "label": "Support hub",
+        "href": "/download"
+      }
+    },
+    "items": [
+      {
+        "q": "Is F Launcher free?",
+        "a": "Yes. Download it and sign in with a Microsoft account, a free F Launcher account, or play offline. Every feature in the launcher is available without paying."
+      },
+      {
+        "q": "Which Minecraft versions and mod loaders are supported?",
+        "a": "Every release from the classic 1.x line up to the newest 26.x versions, plus snapshots, with Vanilla, Fabric, Forge, NeoForge or Quilt. F Launcher installs the right loader build for you."
+      },
+      {
+        "q": "Do I need to install Java myself?",
+        "a": "No. F Launcher finds the Java runtimes on your machine and installs the right one (8, 17, 21 or 25) for each Minecraft version."
+      },
+      {
+        "q": "Where do mods and modpacks come from?",
+        "a": "Discover searches Modrinth and CurseForge together. Dependencies are offered before you install, and F Launcher checks your mods for updates."
+      },
+      {
+        "q": "Do I need an F Launcher account?",
+        "a": "No. You can sign in with Microsoft or play offline. A free F Launcher account adds a synced skin locker plus Relay friends and chat."
+      },
+      {
+        "q": "Which platforms does it run on?",
+        "a": "Windows 10 and 11 (installer or portable) and Linux (AppImage or .deb), on 64-bit machines."
+      },
+      {
+        "q": "What is the Rust core?",
+        "a": "An experimental rebuild of the launcher, updater and in-game HUD as one Rust binary. It is free, still rough in places, and runs on 64-bit Windows for now."
+      },
+      {
+        "q": "Can I import my old instances?",
+        "a": "Yes. Point F Launcher at your .minecraft folder or another launcher’s directory and it copies the instance, mods and settings across."
+      }
+    ]
+  },
+  "cta": {
+    "title": "Ready to play?",
+    "sub": "Free on Windows and Linux. Set up in a minute.",
+    "primary": {
+      "label": "Download F Launcher",
+      "href": "/download"
+    },
+    "secondary": {
+      "label": "Explore features",
+      "href": "/#features"
+    }
+  },
+  "download": {
+    "title": "Download F Launcher.",
+    "sub": "Free on Windows and Linux, on 64-bit machines. Installer, portable build and AppImage, all signed and checksummed.",
+    "platforms": [
+      {
+        "os": "Windows",
+        "label": "Windows 10 and 11",
+        "file": "F Launcher Setup 1.3.6.exe",
+        "size": "81.9 MB",
+        "href": "https://drive.google.com/uc?export=download&id=1FD8bP4GsudvwbaGYRsbpIYFS0_q8u2bV",
+        "note": "Installer · recommended",
+        "primary": true
+      },
+      {
+        "os": "Windows",
+        "label": "Windows (portable)",
+        "file": "F Launcher Portable 1.3.6.exe",
+        "size": "74.2 MB",
+        "href": "https://drive.google.com/uc?export=download&id=12kPejK-dN3NNvNPrF-13EDHRbc-72pmQ",
+        "note": "No installer, runs from a folder",
+        "primary": false
+      },
+      {
+        "os": "Linux",
+        "label": "Linux (AppImage)",
+        "file": "FLauncher-1.3.6-x86_64.AppImage",
+        "size": "74 MB",
+        "href": "/download",
+        "note": "Chmod +x and run",
+        "primary": false
+      },
+      {
+        "os": "Linux",
+        "label": "Linux (.deb)",
+        "file": "flauncher_1.3.6_amd64.deb",
+        "size": "72 MB",
+        "href": "/download",
+        "note": "Debian, Ubuntu, Mint",
+        "primary": false
+      }
+    ],
+    "requirementsTitle": "What you need",
+    "requirements": [
+      "Windows 10 or 11, or a 64-bit Linux distribution",
+      "4 GB of RAM (8 GB for large modpacks)",
+      "A Microsoft account, a free F Launcher account, or offline mode"
+    ]
+  },
+  "footer": {
+    "eyebrow": "F Launcher · Minecraft launcher",
+    "word": "The Best Free<br>Minecraft<br>Launcher.",
+    "columns": [
+      {
+        "title": "F Launcher",
+        "links": [
+          {
+            "label": "Download",
+            "href": "/download"
+          },
+          {
+            "label": "Features",
+            "href": "/#features"
+          },
+          {
+            "label": "Rust core",
+            "href": "/#rust"
+          },
+          {
+            "label": "HUD mods",
+            "href": "/#ingame"
+          },
+          {
+            "label": "Servers",
+            "href": "/#servers"
+          },
+          {
+            "label": "News",
+            "href": "/news"
+          }
+        ]
+      },
+      {
+        "title": "Community",
+        "links": [
+          {
+            "label": "Servers",
+            "href": "/#servers"
+          },
+          {
+            "label": "Partners",
+            "href": "/#partners"
+          },
+          {
+            "label": "Changelog",
+            "href": "/#changelog"
+          },
+          {
+            "label": "Community",
+            "href": "/#features"
+          }
+        ]
+      },
+      {
+        "title": "Legal",
+        "links": [
+          {
+            "label": "Terms of Service",
+            "href": "/terms"
+          },
+          {
+            "label": "Privacy Policy",
+            "href": "/privacy"
+          },
+          {
+            "label": "Security",
+            "href": "/security"
+          },
+          {
+            "label": "Support",
+            "href": "/support"
+          }
+        ]
+      },
+      {
+        "title": "Stay connected",
+        "links": [
+          {
+            "label": "Support",
+            "href": "/support"
+          },
+          {
+            "label": "FAQ",
+            "href": "/#faq"
+          },
+          {
+            "label": "Discord ↗",
+            "href": "/download"
+          },
+          {
+            "label": "YouTube ↗",
+            "href": "/download"
+          }
+        ]
+      }
+    ],
+    "socials": [
+      {
+        "label": "Discord",
+        "icon": "discord",
+        "href": "/download"
+      },
+      {
+        "label": "YouTube",
+        "icon": "youtube",
+        "href": "/download"
+      }
+    ],
+    "legal": "Not an official Minecraft product. Not approved by or associated with Mojang Studios or Microsoft.",
+    "bottomLinks": [
+      {
+        "label": "Terms of Service",
+        "href": "/terms"
+      },
+      {
+        "label": "Privacy Policy",
+        "href": "/privacy"
+      },
+      {
+        "label": "Security",
+        "href": "/security"
+      },
+      {
+        "label": "Support",
+        "href": "/support"
+      }
+    ]
+  },
+  "pages": {
+    "terms": {
+      "eyebrow": "Legal",
+      "title": "Terms of Service",
+      "intro": "F Launcher is free, and these are the rules that keep it that way. Short sentences, no traps — if something here surprises you, tell us and we will rewrite it.",
+      "updated": "30 November 2026",
+      "highlights": [
+        {
+          "icon": "heart",
+          "title": "Plain language",
+          "note": "No walls of legalese — the same rules, written to be read."
+        },
+        {
+          "icon": "bolt",
+          "title": "Free forever",
+          "note": "No premium tier, no ads, no upsell. Everything, for everyone."
+        },
+        {
+          "icon": "lock",
+          "title": "Your account stays yours",
+          "note": "We never see your Microsoft password."
+        }
+      ],
+      "sections": [
+        {
+          "heading": "The short version",
+          "body": "- F Launcher is free for everyone, with no premium tier, no ads and no upsell.\n- Your Microsoft account stays yours. We never see your password.\n- Your worlds, screenshots and chat stay on your computer.\n- We are an independent team, not Mojang or Microsoft.\n- Be decent to other players, and we will keep shipping for you."
+        },
+        {
+          "heading": "Who we are",
+          "body": "We are a small independent team that plays Minecraft every day and got tired of launchers that felt like adverts. F Launcher is what we wanted to use ourselves: fast, free and honest about what it does.\n\nMinecraft is a trademark of Mojang Synergies AB, and your Minecraft licence comes from Microsoft. We are not affiliated with either of them — we just build a better way to launch the game you already own."
+        },
+        {
+          "heading": "Your account stays yours",
+          "body": "You sign in with the Microsoft account that owns Minecraft: Java Edition, straight through Microsoft's own sign-in page. Your password never touches our servers, and your sign-in token is stored in your computer's secure credential store — Windows Credential Manager, macOS Keychain or the Linux Secret Service.\n\nYou can sign out at any time, which deletes the token from that machine. We have no F Launcher account to delete, because we never needed one."
+        },
+        {
+          "heading": "Free means free",
+          "body": "Every feature is available to everyone. There is no paid tier, no cosmetic shop, no early-access paywall and no advertising inside the launcher.\n\nYou can install F Launcher on the computers you use, for as long as you like, at no cost. Please do not resell it or pass a rebranded copy off as your own product — the source is open, so if you want to change something, fork it and say where it came from."
+        },
+        {
+          "heading": "Mods and modpacks belong to their authors",
+          "body": "Mods, modpacks, resource packs and shaders are downloaded from Modrinth and CurseForge through their public APIs, and they stay the work of the people who made them. Their licences are theirs to set, and we link you straight to the original page so you can read them.\n\n- We show you the author, version and source before you install anything.\n- A mod can change your game in surprising ways, so keep a copy of worlds you love.\n- If a mod asks for money, that is the author's choice, not ours — and never required to use F Launcher."
+        },
+        {
+          "heading": "Hosted servers, made for friends",
+          "body": "Free hosted servers are sized for a handful of friends playing together, and they are included with the launcher rather than sold as a separate product.\n\n- Idle servers pause to save resources, and start again in seconds when you need them.\n- Gaming, building and hanging out are exactly what they are for. Crypto mining, bot farms and proxies are not — they cost every other player their free server.\n- If a server has to stop for any reason, we tell you in the launcher with time to download your world."
+        },
+        {
+          "heading": "Being a good neighbour",
+          "body": "Keep F Launcher something you would recommend to a friend. Do not use it to attack or overload a service, to reach systems you were not invited into, or to harass other players. Do not pass yourself off as our team.\n\nWe would rather fix a problem than police one: if something here is unclear, ask us at support@flauncher.site."
+        },
+        {
+          "heading": "What we promise in return",
+          "body": "- We ship regular updates and write down what changed in the changelog.\n- We never add ads, telemetry you cannot switch off, or a paywall on something that used to be free.\n- If we ever discontinue a feature, we announce it before it happens and explain what to do instead.\n- Support is answered by the people who build the launcher."
+        },
+        {
+          "heading": "The honest bit about software",
+          "body": "F Launcher is free software provided as it is. We test every build on Windows and Linux, but a launcher sits on top of Java, graphics drivers, mod loaders and a game that patches often, so a crash is always possible.\n\nWe cannot promise the launcher will never fail, and we are not liable for indirect loss such as lost worlds or lost time. We will always help you recover what we can — that part is not a legal formality, it is simply what we do."
+        },
+        {
+          "heading": "Changes to these terms",
+          "body": "If we change these terms we update the date at the top and write a plain-language note in the changelog. Continuing to use the launcher after that means the new version applies. If a change ever removes something you relied on, we will say so in advance."
+        },
+        {
+          "heading": "Talk to us",
+          "body": "Questions, disagreements or something that reads badly: support@flauncher.site. A human reads every message, and wording suggestions have genuinely changed this page before."
+        }
+      ],
+      "short": "The rules, in plain language — free forever, your account stays yours."
+    },
+    "privacy": {
+      "eyebrow": "Legal",
+      "title": "Privacy Policy",
+      "intro": "A launcher should not need to know much about you. Here is exactly what F Launcher touches, what it sends, and what we would never ask for.",
+      "updated": "30 November 2026",
+      "highlights": [
+        {
+          "icon": "heart",
+          "title": "No ads. No trackers.",
+          "note": "Not now, not later, not for a free trial."
+        },
+        {
+          "icon": "lock",
+          "title": "We never sell data",
+          "note": "There is no account and nothing to sell."
+        },
+        {
+          "icon": "cube",
+          "title": "Your worlds are yours",
+          "note": "Saves, screenshots and chat never leave your PC."
+        }
+      ],
+      "sections": [
+        {
+          "heading": "The short version",
+          "body": "- No F Launcher account, so there is no profile of you to build.\n- No advertising, no tracking pixels, no data brokers — ever.\n- Your worlds, chats and screenshots never leave your computer.\n- Crash reports are off until you choose to send one.\n- Anything you want deleted, we delete — just ask."
+        },
+        {
+          "heading": "You are not the product",
+          "body": "F Launcher is free, and it stays free because we build it for ourselves and give it away. There is no advertising to show you, so there is nothing here that turns your attention into a product. There are no ads, no sponsored launcher tiles, no analytics dashboards about your behaviour and no third-party scripts on this website.\n\nWe do not sell, rent or trade personal data. We have never done it, and there is no button in the code that could."
+        },
+        {
+          "heading": "What stays on your computer",
+          "body": "The launcher keeps everything it needs in its own folder:\n\n- installed versions, libraries and assets;\n- the instances, mods and settings you created;\n- logs you can open, share or delete whenever you like;\n- your Minecraft sign-in token, stored in the operating system's secure credential store rather than a plain file.\n\nUninstall the launcher and delete that folder and it is all gone — no account, no leftover profile on our side."
+        },
+        {
+          "heading": "What the launcher sends, and why",
+          "body": "Every network request the launcher makes exists to do a job you asked for:\n\n- version manifests and update checks, so the launcher stays current;\n- mod searches and file downloads, using the words you typed, to Modrinth and CurseForge;\n- Microsoft sign-in, handled entirely by Microsoft;\n- an anonymous usage ping (app version, operating system, Java version) so we know which builds to support — no identifier, and it can be switched off in Settings;\n- a crash report, only if you press send, containing the error trace and your mod list. Never your world, never your chat."
+        },
+        {
+          "heading": "This website",
+          "body": "Our server keeps the ordinary access log every web server keeps: IP address, browser user agent, page requested and time. We use it to spot abuse, keep it for 30 days, then it is deleted automatically.\n\nCookies: one remembers whether you prefer light or dark, and one is a session cookie for the staff dashboard. That is the whole list — no analytics, no advertising, no third-party embeds that phone home."
+        },
+        {
+          "heading": "Keeping the dashboard safe",
+          "body": "The dashboard on this site has a single staff account. Its password is stored as a salted PBKDF2-SHA256 hash rather than text, sessions are signed HttpOnly cookies that expire after seven days, and repeated failed attempts are slowed down. The full detail is on the Security page, because we think you should be able to check."
+        },
+        {
+          "heading": "The services we rely on",
+          "body": "- Microsoft — Minecraft sign-in and game ownership.\n- Modrinth and CurseForge — mod catalogues and downloads.\n- Discord — only if you choose to join our community server.\n\nEach has its own privacy policy, and we send them only what the feature needs. We pick partners who are as careful with data as we are."
+        },
+        {
+          "heading": "What we will never ask for",
+          "body": "Your Microsoft password. Your world saves. Your in-game chat. Your screenshots. Your real name, phone number or address.\n\nIf anyone claiming to be from F Launcher asks for any of those, it is not us — forward it to support@flauncher.site and we will warn everyone else."
+        },
+        {
+          "heading": "Your rights, and how easy they are",
+          "body": "Wherever you live — GDPR in the EU and UK, CCPA in California, and similar laws elsewhere — you can ask to see, correct, export or delete whatever personal data we hold, and object to how it is used.\n\nIn practice we hold almost nothing: a log line with your IP address, and your emails if you wrote to us. Email support@flauncher.site and we will sort it within 30 days. No forms, no account, no run-around."
+        },
+        {
+          "heading": "Young players",
+          "body": "F Launcher is built for people aged 13 and over (16 in the European Economic Area), in line with the minimum age of a Microsoft account. We do not ask anyone's age, because we do not need it — we simply do not collect personal data from anyone.\n\nIf you believe a child has sent us personal information, write to us and we will delete it the same day."
+        },
+        {
+          "heading": "How long we keep things",
+          "body": "Server logs: 30 days. Support emails: until your problem is solved, then up to two years in case the same issue returns. Crash reports you chose to send: 90 days. Anything on your own computer stays until you delete it, which is entirely up to you."
+        },
+        {
+          "heading": "Questions?",
+          "body": "Write to support@flauncher.site. Privacy questions get answered in plain language by someone who can actually change the code, and if a policy here does not match what the launcher really does, that is a bug we want to hear about."
+        }
+      ],
+      "short": "What we touch, what we never touch, and how to have your data deleted."
+    },
+    "security": {
+      "eyebrow": "Legal",
+      "title": "Security",
+      "intro": "You hand a launcher your Microsoft sign-in, so it has to earn that. Here is exactly how F Launcher protects your account, your files and this site — in terms you can check.",
+      "updated": "30 November 2026",
+      "highlights": [
+        {
+          "icon": "lock",
+          "title": "Signed, checked builds",
+          "note": "A SHA-256 checksum on every file, verified by the updater."
+        },
+        {
+          "icon": "search",
+          "title": "Open about our limits",
+          "note": "We say what we do, and what we are still working on."
+        },
+        {
+          "icon": "chat",
+          "title": "A human, in 48 hours",
+          "note": "Every security report gets a reply and a real fix."
+        }
+      ],
+      "sections": [
+        {
+          "heading": "How we think about it",
+          "body": "Three rules shape every decision: download over HTTPS only, publish a checksum so you can verify every file yourself, and keep the code that touches your token as small as it can be while still working.\n\nWe would rather explain our security than ask you to take it on faith. Nothing here is secret, and if you think we have got something wrong, telling us makes the launcher safer for thousands of players."
+        },
+        {
+          "heading": "Every download is checked",
+          "body": "- Releases come from our own HTTPS host, never a mirror of unknown origin.\n- Every build has a SHA-256 checksum on the download page, so you can verify the file yourself before running it.\n- The built-in updater verifies that checksum before it replaces anything on disk.\n- Windows builds are code signed, so SmartScreen shows a verified publisher.\n- The updater will not quietly downgrade you, and a pulled release is never offered again."
+        },
+        {
+          "heading": "Your Microsoft account stays yours",
+          "body": "- Sign-in happens on Microsoft's own page. Your password never reaches us.\n- The token we receive is stored in the operating system's secure credential store, not a plain text file.\n- Tokens refresh quietly in the background; signing out deletes the token from your machine immediately.\n- We will never ask for your password by email, in-game or in a Discord DM. If someone does, it is an impersonator — report it and we will warn everyone."
+        },
+        {
+          "heading": "How this website is protected",
+          "body": "- The whole site is served over HTTPS, and cookies are HttpOnly, SameSite=Lax and Secure on HTTPS.\n- The staff dashboard password is hashed with PBKDF2-SHA256 at 200,000 rounds — never stored or logged as text.\n- Sessions are signed with a server-side secret and expire after seven days; changing the password or resetting the account invalidates all of them.\n- Repeated failed sign-ins are rate limited, so guessing is not practical.\n- The dashboard is not linked from the public site, and every path under it — plus the content API — refuses to answer without a valid session."
+        },
+        {
+          "heading": "Your files stay yours",
+          "body": "Worlds, screenshots, mods and logs live in the launcher folder on your machine and are not uploaded anywhere. The only files that leave your computer are the ones you attach to a support email yourself."
+        },
+        {
+          "heading": "Reporting a problem — and being thanked for it",
+          "body": "Email security@flauncher.site with the details and, if you can, the steps to reproduce. You will get a human reply within 48 hours, an update until it is fixed, and credit on the changelog if you would like it.\n\n- We ask for 90 days before public disclosure, or sooner if we agree a fix is live.\n- Good-faith research on your own accounts is welcome and we will never pursue you for it. If you can see someone else's data, stop and tell us straight away.\n- We are a small team without a cash bounty programme, and we say that openly rather than pretend otherwise. What we can promise is a fast reply, a real fix and public thanks."
+        },
+        {
+          "heading": "Staying current",
+          "body": "Security fixes ship in the normal release channel and are described in the changelog without the exploit detail. The launcher checks for updates when it starts, and the newest build is always the one we support."
+        }
+      ],
+      "short": "How builds are verified, how sign-in works, and how to report a problem."
+    },
+    "support": {
+      "eyebrow": "Support",
+      "title": "We answer every message.",
+      "intro": "Something broken, a world that will not load, a server that will not start? Write to us. One team reads every email — the same people who write the launcher.",
+      "updated": "30 November 2026",
+      "highlights": [
+        {
+          "icon": "chat",
+          "title": "A real person replies",
+          "note": "No bots, no ticket maze — the builders answer."
+        },
+        {
+          "icon": "bolt",
+          "title": "One business day",
+          "note": "Most emails are answered the same day they arrive."
+        },
+        {
+          "icon": "heart",
+          "title": "Free help, always",
+          "note": "Support is part of the launcher, not a paid add-on."
+        }
+      ],
+      "sections": [
+        {
+          "heading": "Most problems are fixed in five minutes",
+          "body": "Start here before you write — these clear up the majority of reports:\n\n- Game will not start — install Java 17 or newer, or let the launcher fetch its own copy from Settings → Java.\n- Mods are not loading — check the mod matches both the loader and the exact Minecraft version of the instance. A Fabric mod will not load on Forge.\n- Signed out again — sign in once with the Microsoft account that owns the game, then restart the launcher.\n- Crash on world load — remove the newest mod, or start the instance with mods disabled to narrow it down.\n- Hosted server will not start — idle servers pause themselves; press Start in the Servers tab and give it a minute."
+        },
+        {
+          "heading": "What to put in your email",
+          "body": "Two minutes of detail saves us a round trip:\n\n- launcher version, from Settings → About;\n- your operating system and version;\n- what you expected, and what happened instead;\n- the last ~50 lines of launcher.log, or the crash report file;\n- the mod list, if the problem involves mods.\n\nAttach the files rather than pasting walls of text, and never send your Microsoft password — we will never ask for it."
+        },
+        {
+          "heading": "Where the logs live",
+          "body": "Windows: %APPDATA%\\.f-launcher\\logs\\launcher.log\nLinux: ~/.local/share/f-launcher/logs/launcher.log\nSettings → About has an \"Open logs folder\" button that takes you straight there, and older logs sit next to the current one."
+        },
+        {
+          "heading": "Server hosting questions",
+          "body": "Free servers are sized for a handful of friends. If yours stops on its own, it is almost always idle pause or a memory limit — both are explained in the Servers tab. Allow-lists, ports and backups live in the server's own Settings page."
+        },
+        {
+          "heading": "Reporting a person or a server",
+          "body": "If someone is harassing players, running a malicious mod or impersonating our team, send the server address, the player name, screenshots and roughly when it happened. We read abuse reports within two business days and act on every one."
+        },
+        {
+          "heading": "Free means free, with nothing to buy",
+          "body": "There is no store, no premium tier and no subscription, so there is nothing to cancel and nothing to refund. If any page ever asks you to pay for F Launcher, it is not us — tell us where you saw it and we will get it taken down."
+        },
+        {
+          "heading": "Still stuck?",
+          "body": "Write to support@flauncher.site with the details above. We would rather ask you for one more log than close a ticket, and fixes that come from your report are credited in the changelog if you want them to be."
+        }
+      ],
+      "short": "Email support, quick fixes, and exactly what to include in a report.",
+      "email": "support@flauncher.site",
+      "emailNote": "Replies usually arrive within one business day, Monday to Friday. Reports with logs get priority, and every message gets an answer.",
+      "cards": [
+        {
+          "icon": "chat",
+          "title": "Email",
+          "value": "support@flauncher.site",
+          "note": "The only official support channel — and it goes straight to the team.",
+          "href": "mailto:support@flauncher.site"
+        },
+        {
+          "icon": "lock",
+          "title": "Security",
+          "value": "security@flauncher.site",
+          "note": "Vulnerability reports, answered within 48 hours.",
+          "href": "mailto:security@flauncher.site"
+        },
+        {
+          "icon": "bolt",
+          "title": "First reply",
+          "value": "1 business day",
+          "note": "Abuse reports are handled within two business days."
+        }
+      ]
+    }
+  }
+}
