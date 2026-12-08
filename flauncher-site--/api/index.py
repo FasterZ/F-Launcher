@@ -1,10 +1,11 @@
 """Vercel entrypoint.
 
-Vercel's Python runtime imports this module and looks for a class named ``handler`` that subclasses
-BaseHTTPRequestHandler; it constructs one per request with an in-memory socket. The whole site already speaks that
-protocol, so the entrypoint only has to put the project root on sys.path and re-export the class.
+Vercel's Python runtime looks for a top-level `app`, `application` or `handler` **defined in this file**, by
+inspecting the module. A re-export is not enough — `from server import Handler as handler` builds fine but fails
+the deploy with PYTHON_ENTRYPOINT_NOT_FOUND, because the name never appears as a definition here.
 
-Nothing here is Vercel-specific inside server.py: the same file runs under `python3 server.py` locally.
+So the class is defined here and inherits everything: every route, header and response still lives in server.py,
+which is also exactly what `python3 server.py` runs locally.
 """
 
 import os
@@ -14,4 +15,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if ROOT not in sys.path:
     sys.path.insert(0, ROOT)
 
-from server import Handler as handler  # noqa: E402  (path setup has to happen first)
+from server import Handler  # noqa: E402  (the path setup above has to run first)
+
+
+class handler(Handler):
+    """The site, as a Vercel serverless function."""
