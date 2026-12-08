@@ -55,6 +55,10 @@ def head(c, page_title=None, description=None, path="/", kind="website", image=N
 <link rel="alternate" type="application/rss+xml" title="{esc(s.get('name', 'F Launcher'))} news" href="{esc(seo.absolute(c, '/rss.xml'))}">
 <link rel="stylesheet" href="/static/css/site.css">
 <style>:root{{--blue:{esc(s.get('accent', '#1f6bff'))}}}</style>
+<script>
+  window.va = window.va || function () {{ (window.vaq = window.vaq || []).push(arguments); }};
+</script>
+<script defer src="/_vercel/insights/script.js"></script>
 {seo_data}
 </head>
 <body>
