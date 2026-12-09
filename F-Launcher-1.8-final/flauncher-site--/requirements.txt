@@ -1,0 +1,2 @@
+# The site is standard library only (http.server, urllib, hmac, hashlib, json).
+# This file exists so the Python builder has something to read; there is nothing to install.

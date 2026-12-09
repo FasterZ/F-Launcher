@@ -1,0 +1,73 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "version": 2,
+  "builds": [
+    {
+      "src": "api/index.py",
+      "use": "@vercel/python",
+      "config": {
+        "maxDuration": 30,
+        "includeFiles": [
+          "data/**",
+          "static/**",
+          "admin/**",
+          "render.py",
+          "server.py",
+          "seo.py",
+          "schema.py",
+          "defaults.py",
+          "content_pages.py",
+          "supabase_auth.py",
+          "fl_store.py"
+        ]
+      }
+    },
+    {
+      "src": "static/**",
+      "use": "@vercel/static"
+    },
+    {
+      "src": "admin/**",
+      "use": "@vercel/static"
+    }
+  ],
+  "routes": [
+    {
+      "src": "/data/(.*)",
+      "status": 404
+    },
+    {
+      "src": "/uploads/(.*)",
+      "status": 404
+    },
+    {
+      "src": "/static/(.*)",
+      "headers": {
+        "cache-control": "public, max-age=86400, stale-while-revalidate=604800"
+      },
+      "continue": true
+    },
+    {
+      "src": "/admin/(.*)",
+      "headers": {
+        "cache-control": "no-store"
+      },
+      "continue": true
+    },
+    {
+      "src": "/fasterz",
+      "dest": "/admin/index.html"
+    },
+    {
+      "src": "/fasterz/(.*)",
+      "dest": "/admin/$1"
+    },
+    {
+      "handle": "filesystem"
+    },
+    {
+      "src": "/(.*)",
+      "dest": "/api/index.py"
+    }
+  ]
+}

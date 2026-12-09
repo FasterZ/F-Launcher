@@ -1,0 +1,29 @@
+F Launcher — website + payments API, 1.8 release
+
+WHAT IS IN HERE
+  flauncher-site--/   the site (Python, Vercel) — goes to the repo folder of the same name
+  payments-api/       the payments API (Node, Vercel) — goes to the repo ROOT, new folder
+
+WHAT IT FIXES
+  flauncher-site--/defaults.py, fl_store.py, render.py
+      download page moved from 1.3.6 to 1.8.0 (installer, portable, patch)
+      F+ one month is $5.99; 3/6/12 months stay $2.99 a month
+  payments-api/
+      first deployable copy of the API, price table already at 599 cents for one month
+
+HOW TO UPLOAD
+  1. Open the repo FasterZ/F-Launcher, branch main.
+  2. Replace the existing flauncher-site-- folder with the one here.
+  3. Add payments-api/ at the repo root (it must NOT go inside flauncher-site--).
+  4. Commit and push. The site rebuilds on its own.
+
+AFTER THE PUSH (payments only)
+  The Vercel project f-launcher-payments has git deployments turned OFF.
+  Open the project, either enable Settings -> Git -> deployments, or press Deploy on the new commit.
+  Then add the two environment variables and redeploy:
+      NOWPAYMENTS_API_KEY     (NOWPayments -> Settings -> API keys)
+      NOWPAYMENTS_IPN_SECRET   (NOWPayments -> Settings -> Payments -> IPN secret)
+
+Test that it worked
+  https://flauncher-site.vercel.app/download   should offer F Launcher Setup 1.8.0.exe
+  https://<payments-api-domain>/api/fplus/tiers  should show fplus-1m at 599 with "payable": true
