@@ -652,7 +652,10 @@ class Handler(BaseHTTPRequestHandler):
             return self.not_found()
 
         # --- the dashboard and its data API need an admin session; /admin no longer exists
-        if is_dash(clean) and not user:
+        # Two exceptions: the stylesheet and the script every dashboard screen loads. They are inert (no
+        # data, no secrets) and the browser asks for them before it has a session - `admin/` is no longer a
+        # static build, so if the guard caught them the dashboard would arrive unstyled and dead.
+        if is_dash(clean) and not user and clean not in (DASH + "/app.css", DASH + "/app.js"):
             return self.redirect(DASH + "/login")
 
         if clean.startswith("/api/") and not user and clean not in PUBLIC_API:
