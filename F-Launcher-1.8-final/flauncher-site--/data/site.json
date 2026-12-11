@@ -751,42 +751,33 @@
   },
   "download": {
     "title": "Download F Launcher.",
-    "sub": "Free on Windows and Linux, on 64-bit machines. Installer, portable build and AppImage, all signed and checksummed.",
+    "sub": "Free on Windows 10 and 11, 64-bit. Installer and a portable build of 1.8.1, both ready to run; every download reports its exact size and checksum before it starts.",
     "platforms": [
       {
         "os": "Windows",
         "label": "Windows 10 and 11",
-        "file": "F Launcher Setup 1.3.6.exe",
-        "size": "81.9 MB",
-        "href": "https://drive.google.com/uc?export=download&id=1FD8bP4GsudvwbaGYRsbpIYFS0_q8u2bV",
+        "file": "F Launcher Setup 1.8.1.exe",
+        "size": "97.4 MB",
+        "href": "https://drive.usercontent.google.com/download?id=1JjTHyPKCs9B_lqQEX11oVgJ2pD33RdLc&export=download&confirm=t",
         "note": "Installer · recommended",
         "primary": true
       },
       {
         "os": "Windows",
         "label": "Windows (portable)",
-        "file": "F Launcher Portable 1.3.6.exe",
-        "size": "74.2 MB",
-        "href": "https://drive.google.com/uc?export=download&id=12kPejK-dN3NNvNPrF-13EDHRbc-72pmQ",
+        "file": "F Launcher Portable 1.8.1.exe",
+        "size": "89.3 MB",
+        "href": "https://drive.usercontent.google.com/download?id=1MEz9iGr10Zki6WAEdBx2jbvcP1WJSM6s&export=download&confirm=t",
         "note": "No installer, runs from a folder",
         "primary": false
       },
       {
-        "os": "Linux",
-        "label": "Linux (AppImage)",
-        "file": "FLauncher-1.3.6-x86_64.AppImage",
-        "size": "74 MB",
-        "href": "/download",
-        "note": "Chmod +x and run",
-        "primary": false
-      },
-      {
-        "os": "Linux",
-        "label": "Linux (.deb)",
-        "file": "flauncher_1.3.6_amd64.deb",
-        "size": "72 MB",
-        "href": "/download",
-        "note": "Debian, Ubuntu, Mint",
+        "os": "Windows",
+        "label": "Already installed?",
+        "file": "F Launcher Patch 1.8.1.zip",
+        "size": "17.3 MB",
+        "href": "https://drive.usercontent.google.com/download?id=1UAVjtEw4Qo__6cwhoaXvxArd8Hqgz0ap&export=download&confirm=t",
+        "note": "Code-only update — keeps your mods",
         "primary": false
       }
     ],

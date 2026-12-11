@@ -333,6 +333,12 @@ DEFAULTS = {
     "entries": [
         {
             "date": "Nov 26, 2026",
+            "title": "F Launcher 1.8.1",
+            "version": "v1.8.1",
+            "text": "A fresh install stops freezing. The 26 mod jars were written in one blocking step on the window thread, which is what produced the Not Responding window; that work now yields between files behind a progress line. What you equip in the launcher is written into the instance config the client reads, so it shows up in game. Mods you already have are recognised instead of offering Install again, motion blur is out of the pack, and every wardrobe item has its own 3D model."
+        },
+        {
+            "date": "Nov 26, 2026",
             "title": "F Launcher 1.8.0",
             "version": "v1.8.0",
             "text": "The client ships as FLauncher 1.8 and the old build codename is gone. All 44 wardrobe items now render in their own colours - the model was being handed a database id it did not recognise, which is why six wings drew the same default pair. Capes and cloaks join the set using the client's ten real cape designs. Installer, portable build and patch republished for 1.8.0."
@@ -355,12 +361,6 @@ DEFAULTS = {
             "version": "v1.7.3",
             "text": "Fixed 1.7.2 leaving the launcher empty. A code patch installs its UI in %APPDATA%, but the IPC gate only allowed the resources folder, so the app loaded its own new UI and then refused every call it made: 0 versions, no loader, empty Mods page, downloads unavailable. A patch that cannot work now undoes itself instead of leaving a dead app."
         },
-        {
-            "date": "Nov 26, 2026",
-            "title": "F Launcher 1.7.0",
-            "version": "v1.7.0",
-            "text": "The audit release. Microsoft sign-in moved to the endpoints that still exist, the retired F Client is identified by content instead of filename and swept from every folder the launcher owns, and startup maintenance now runs in sliced async steps - longest blocking slice 431 ms down to 8 ms."
-        }
     ]
 },
 
@@ -395,11 +395,11 @@ DEFAULTS = {
 
     "download": {
         "title": "Download F Launcher.",
-        "sub": "Free on Windows 10 and 11, 64-bit. Installer and a portable build of 1.8.0, both ready to run; every download reports its exact size and checksum before it starts.",
+        "sub": "Free on Windows 10 and 11, 64-bit. Installer and a portable build of 1.8.1, both ready to run; every download reports its exact size and checksum before it starts.",
         "platforms": [
-            {"os": "Windows", "label": "Windows 10 and 11", "file": "F Launcher Setup 1.8.0.exe", "size": "97.5 MB", "href": "https://drive.usercontent.google.com/download?id=15xUIbRREqgX0CIbHIsK_uYhlTwPb_tOA&export=download&confirm=t", "note": "Installer · recommended", "primary": True},
-            {"os": "Windows", "label": "Windows (portable)", "file": "F Launcher Portable 1.8.0.exe", "size": "89.4 MB", "href": "https://drive.usercontent.google.com/download?id=1BdvAkOKjPuAT0zli7RezvtzqSg6Cv8xC&export=download&confirm=t", "note": "No installer, runs from a folder", "primary": False},
-            {"os": "Windows", "label": "Already installed?", "file": "F Launcher Patch 1.8.0.zip", "size": "17.3 MB", "href": "https://drive.usercontent.google.com/download?id=1he30R_vTWZzoOm7GAx62H-sI3_KfHPaV&export=download&confirm=t", "note": "Code-only update for 1.7.x", "primary": False},
+            {"os": "Windows", "label": "Windows 10 and 11", "file": "F Launcher Setup 1.8.1.exe", "size": "97.4 MB", "href": "https://drive.usercontent.google.com/download?id=1JjTHyPKCs9B_lqQEX11oVgJ2pD33RdLc&export=download&confirm=t", "note": "Installer · recommended", "primary": True},
+            {"os": "Windows", "label": "Windows (portable)", "file": "F Launcher Portable 1.8.1.exe", "size": "89.3 MB", "href": "https://drive.usercontent.google.com/download?id=1MEz9iGr10Zki6WAEdBx2jbvcP1WJSM6s&export=download&confirm=t", "note": "No installer, runs from a folder", "primary": False},
+            {"os": "Windows", "label": "Already installed?", "file": "F Launcher Patch 1.8.1.zip", "size": "17.3 MB", "href": "https://drive.usercontent.google.com/download?id=1UAVjtEw4Qo__6cwhoaXvxArd8Hqgz0ap&export=download&confirm=t", "note": "Code-only update — keeps your mods", "primary": False},
         ],
         "requirementsTitle": "What you need",
         "requirements": [
