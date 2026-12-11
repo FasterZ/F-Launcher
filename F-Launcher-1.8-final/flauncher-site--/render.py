@@ -1014,13 +1014,28 @@ def info_page(c, key, user=None):
 
 
 def not_found(c, user=None):
-    body = """<main id="main"><section class="page-head" style="padding:120px 0 140px"><div class="wrap" style="text-align:center">
+    """Our 404, and it has to be ours.
+
+    A host-level 404 (Vercel's black "404 NOT_FOUND" card) says the site is somebody's deployment; this page
+    says it is F Launcher's website. Every route that used to answer with a bare status code now comes here.
+    """
+    body = """<main id="main"><section class="page-head" style="padding:104px 0 132px"><div class="wrap" style="text-align:center">
   <span class="eyebrow">404</span>
-  <h1 class="h2" style="margin-top:16px">This world has not been generated.</h1>
-  <p class="sub" style="margin:16px auto 0;max-width:420px">The page you asked for is missing. Head back to the launcher.</p>
-  <div class="cta-actions" style="margin-top:26px"><a class="btn btn-solid" href="/">Back to home</a></div>
+  <h1 class="h2" style="margin-top:16px">This page has not been generated.</h1>
+  <p class="sub" style="margin:16px auto 0;max-width:470px">The link is old, or the page never existed. Everything the launcher needs is one click away.</p>
+  <div class="cta-actions" style="margin-top:26px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+    <a class="btn btn-solid" href="/">Back to home</a>
+    <a class="btn btn-ghost" href="/download">Download</a>
+    <a class="btn btn-ghost" href="/support">Support</a>
+  </div>
+  <p class="sub" style="margin-top:24px;font-size:13px;opacity:.72">
+    Looking for something else? <a href="/#features" style="text-decoration:underline">Features</a> &middot;
+    <a href="/store" style="text-decoration:underline">Store</a> &middot;
+    <a href="/fplus" style="text-decoration:underline">F+</a> &middot;
+    <a href="/login" style="text-decoration:underline">Sign in</a>
+  </p>
 </div></section></main>"""
-    return head(c, f"Not found — {c['site']['name']}", noindex=True) + header(c, user=user) + body + footer(c)
+    return head(c, f"Page not found — {c['site']['name']}", noindex=True) + header(c, user=user) + body + footer(c)
 
 
 # ------------------------------------------------------------ shared auth & profile pages

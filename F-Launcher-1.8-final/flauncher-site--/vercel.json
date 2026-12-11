@@ -29,26 +29,6 @@
   ],
   "routes": [
     {
-      "src": "/data/(.*)",
-      "status": 404
-    },
-    {
-      "src": "/uploads/(.*)",
-      "status": 404
-    },
-    {
-      "src": "/admin",
-      "status": 404
-    },
-    {
-      "src": "/admin/(.*)",
-      "status": 404
-    },
-    {
-      "src": "/admin.html",
-      "status": 404
-    },
-    {
       "src": "/static/(.*)",
       "headers": {
         "cache-control": "public, max-age=31536000, immutable"

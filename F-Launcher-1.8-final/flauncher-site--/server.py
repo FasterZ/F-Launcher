@@ -651,6 +651,13 @@ class Handler(BaseHTTPRequestHandler):
         if clean == "/admin" or clean.startswith("/admin/") or clean in ("/admin.html", "/administrator"):
             return self.not_found()
 
+        # Nothing under data/ is ever served as a file: it holds the content document and, on a machine that
+        # ran the old build, the password file. The dashboard reads content through /api/content instead.
+        # This used to be a `status: 404` rule in vercel.json, which meant a blocked URL produced Vercel's
+        # own black error page instead of ours.
+        if clean in ("/data", "/api/index.py", "/api/index") or clean.startswith("/data/"):
+            return self.not_found()
+
         # --- the dashboard and its data API need an admin session; /admin no longer exists
         # Two exceptions: the stylesheet and the script every dashboard screen loads. They are inert (no
         # data, no secrets) and the browser asks for them before it has a session - `admin/` is no longer a
