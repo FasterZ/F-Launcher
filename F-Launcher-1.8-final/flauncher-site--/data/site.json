@@ -656,6 +656,18 @@
     "entries": [
       {
         "date": "Nov 26, 2026",
+        "title": "F Launcher 1.8.2",
+        "version": "v1.8.2",
+        "text": "The in-game wardrobe now lists the store's own cosmetics instead of the three sets of made-up options: 16 cloaks with their real artwork, 6 wings, 12 headwear, 10 auras and 6 held items - every option in the menu is something you can buy, and anything you own applies by its own name with its own colours. The invented options and the shoulder pet are gone, and an older wardrobe row now points at the closest item the store still sells, so the menu can never sit on an option the game does not have. Shoes, emotes, kill effects and the non-wing back items are still listed but have no renderer in game yet. Pack 4.3.0 ships client mod 4.1.0; installer, portable build and patch republished for 1.8.2."
+      },
+      {
+        "date": "Nov 26, 2026",
+        "title": "F Launcher 1.8.1",
+        "version": "v1.8.1",
+        "text": "A fresh install stops freezing. The 26 mod jars were written in one blocking step on the window thread, which is what produced the Not Responding window; that work now yields between files behind a progress line. What you equip in the launcher is written into the instance config the client reads, so it shows up in game. Mods you already have are recognised instead of offering Install again, motion blur is out of the pack, and every wardrobe item has its own 3D model."
+      },
+      {
+        "date": "Nov 26, 2026",
         "title": "F Launcher 1.8.0",
         "version": "v1.8.0",
         "text": "The client ships as FLauncher 1.8 and the old build codename is gone. All 44 wardrobe items now render in their own colours - the model was being handed a database id it did not recognise, which is why six wings drew the same default pair. Capes and cloaks join the set using the client's ten real cape designs. Installer, portable build and patch republished for 1.8.0."
@@ -671,18 +683,6 @@
         "title": "F Launcher 1.7.4",
         "version": "v1.7.4",
         "text": "Updates are code-only again - 18.1 MB down to 2.3 MB - because claiming the client pack in the patch manifest would have let an update sweep the player's mods and theme away. New cosmetics bridge writes config/f-launcher.json, the file the in-game client actually reads, so an equipped cosmetic finally appears in game."
-      },
-      {
-        "date": "Nov 26, 2026",
-        "title": "F Launcher 1.7.3",
-        "version": "v1.7.3",
-        "text": "Fixed 1.7.2 leaving the launcher empty. A code patch installs its UI in %APPDATA%, but the IPC gate only allowed the resources folder, so the app loaded its own new UI and then refused every call it made: 0 versions, no loader, empty Mods page, downloads unavailable. A patch that cannot work now undoes itself instead of leaving a dead app."
-      },
-      {
-        "date": "Nov 26, 2026",
-        "title": "F Launcher 1.7.0",
-        "version": "v1.7.0",
-        "text": "The audit release. Microsoft sign-in moved to the endpoints that still exist, the retired F Client is identified by content instead of filename and swept from every folder the launcher owns, and startup maintenance now runs in sliced async steps - longest blocking slice 431 ms down to 8 ms."
       }
     ]
   },
@@ -751,32 +751,32 @@
   },
   "download": {
     "title": "Download F Launcher.",
-    "sub": "Free on Windows 10 and 11, 64-bit. Installer and a portable build of 1.8.1, both ready to run; every download reports its exact size and checksum before it starts.",
+    "sub": "Free on Windows 10 and 11, 64-bit. Installer and a portable build of 1.8.2, both ready to run; every download reports its exact size and checksum before it starts.",
     "platforms": [
       {
         "os": "Windows",
         "label": "Windows 10 and 11",
-        "file": "F Launcher Setup 1.8.1.exe",
-        "size": "97.4 MB",
-        "href": "https://drive.usercontent.google.com/download?id=1JjTHyPKCs9B_lqQEX11oVgJ2pD33RdLc&export=download&confirm=t",
+        "file": "F Launcher Setup 1.8.2.exe",
+        "size": "97.6 MB",
+        "href": "https://drive.usercontent.google.com/download?id=1TzkIEwNz1V94OsWVB-JF4g6c6H-A4kwu&export=download&confirm=t",
         "note": "Installer · recommended",
         "primary": true
       },
       {
         "os": "Windows",
         "label": "Windows (portable)",
-        "file": "F Launcher Portable 1.8.1.exe",
-        "size": "89.3 MB",
-        "href": "https://drive.usercontent.google.com/download?id=1MEz9iGr10Zki6WAEdBx2jbvcP1WJSM6s&export=download&confirm=t",
+        "file": "F Launcher Portable 1.8.2.exe",
+        "size": "89.5 MB",
+        "href": "https://drive.usercontent.google.com/download?id=1VPw0tcAMECszf9guDCbr1ylGy9wHDrXT&export=download&confirm=t",
         "note": "No installer, runs from a folder",
         "primary": false
       },
       {
         "os": "Windows",
         "label": "Already installed?",
-        "file": "F Launcher Patch 1.8.1.zip",
-        "size": "17.3 MB",
-        "href": "https://drive.usercontent.google.com/download?id=1UAVjtEw4Qo__6cwhoaXvxArd8Hqgz0ap&export=download&confirm=t",
+        "file": "F Launcher Patch 1.8.2.zip",
+        "size": "17.5 MB",
+        "href": "https://drive.usercontent.google.com/download?id=19ak2oEHiQ60e8578UBFSO4yrrpCMRHfV&export=download&confirm=t",
         "note": "Code-only update — keeps your mods",
         "primary": false
       }

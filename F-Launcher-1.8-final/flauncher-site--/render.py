@@ -719,7 +719,7 @@ def support_page(c, user=None):
                hint="We reply to this address, so make sure it is one you read."),
         _field("What is it about?", "category", options=_SUPPORT_CATEGORIES),
         _field("Subject", "subject", required=True, placeholder="One line: what went wrong?"),
-        _field("Launcher version", "launcher_version", placeholder="e.g. 1.8.1 (Settings shows it)"),
+        _field("Launcher version", "launcher_version", placeholder="e.g. 1.8.2 (Settings shows it)"),
         _field("Details", "message", required=True, textarea=True,
                placeholder="What you did, what happened, and what you expected. Paste any error text here."),
     ])
