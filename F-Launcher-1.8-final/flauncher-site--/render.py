@@ -61,6 +61,10 @@ def head(c, page_title=None, description=None, path="/", kind="website", image=N
     seo_meta = seo.meta(c, path, title, desc, kind=kind, image=image, published=published,
                         modified=modified, noindex=noindex)
     seo_data = "" if noindex else seo.jsonld(c, path, title, desc, kind=kind, post=post, trail=trail)
+    # Vercel Web Analytics: the project already serves /_vercel/insights/script.js, but nothing ever asked
+    # for it, so every pageview went uncounted and the Vercel dashboard stayed on 0 visitors. Rendering the
+    # tag here puts it on every page this module builds.
+    analytics = ('<script defer src="/_vercel/insights/script.js"></script>' if not noindex else "")
     return f"""<!DOCTYPE html>
 <html lang="en" data-theme="{esc(s.get('defaultTheme', 'dark'))}" style="--blue:{esc(s.get('accent', '#1f6bff'))}">
 <head>
@@ -74,6 +78,8 @@ def head(c, page_title=None, description=None, path="/", kind="website", image=N
 <link rel="apple-touch-icon" sizes="180x180" href="/static/img/logo-180.png">
 <link rel="alternate" type="application/rss+xml" title="{esc(s.get('name', 'F Launcher'))} news" href="{esc(seo.absolute(c, '/rss.xml'))}">
 <link rel="stylesheet" href="/static/css/site.css">
+{analytics}
+
 <style>:root{{--blue:{esc(s.get('accent', '#1f6bff'))}}}</style>
 {seo_data}
 </head>
@@ -646,7 +652,15 @@ def partnership_page(c, user=None):
   <p class="sub" style="margin-top:14px">{lede}</p>
   <div class="auth-card" style="margin-top:26px" data-testid="partnership-form-card">
     <div id="pErr" class="auth-alert auth-alert--err" role="alert"></div>
-    <div id="pOk" class="auth-alert auth-alert--ok" role="status"></div>
+    <div id="pDone" class="done-card" role="status">
+      <div class="done-tick">&#10003;</div>
+      <h3>Application submitted</h3>
+      <p>It is in the review queue now - <b>not</b> a draft, not an email in a void. We answer at the address you
+      gave us, usually within two working days.</p>
+      <p class="done-ref">Reference <b id="pRef">-</b></p>
+      <p id="pMail"></p>
+      <p style="margin-top:16px"><a class="btn btn-ghost" href="/partnership" id="pAgain">Submit another application</a></p>
+    </div>
     <form id="partnerForm" novalidate>{fields}
       <button type="submit" class="auth-btn" id="pSubmit">Submit application</button>
       <p class="fine" style="margin-top:12px">We read every application by hand. Approved servers get a listing
@@ -663,7 +677,17 @@ def partnership_page(c, user=None):
 (function(){{
   var form = document.getElementById('partnerForm');
   if (!form) return;
-  var err = document.getElementById('pErr'), ok = document.getElementById('pOk'), btn = document.getElementById('pSubmit');
+  var err = document.getElementById('pErr'), done = document.getElementById('pDone'), btn = document.getElementById('pSubmit');
+  // `.auth-alert` is display:none until it carries `.on` - the class every other form on the site uses.
+  // These two forms used to add `.show`, which nothing styles, so a rejected or accepted submit both looked
+  // like a blank card: the form vanished and no message ever appeared.
+  var FAIL_TEXT = 'That did not send. Try again.';
+  var fail = function(text){{
+    if (done) done.classList.remove('on');
+    err.textContent = text || FAIL_TEXT;
+    err.classList.add('on');
+    try {{ err.scrollIntoView({{block: 'center', behavior: 'smooth'}}); }} catch (e) {{}}
+  }};
   var payload = function(){{
     var out = {{}};
     ['server_name','server_address','region','player_capacity','contact_name','contact_email',
@@ -673,9 +697,9 @@ def partnership_page(c, user=None):
     }});
     return out;
   }};
-  var show = function(box, other, text){{ if (other) other.classList.remove('show'); box.textContent = text; box.classList.add('show'); }};
   form.addEventListener('submit', function(e){{
     e.preventDefault();
+    err.classList.remove('on');
     btn.disabled = true; btn.textContent = 'Sending...';
     fetch('/api/partnership/apply', {{
       method: 'POST', headers: {{ 'content-type': 'application/json' }}, body: JSON.stringify(payload())
@@ -683,15 +707,28 @@ def partnership_page(c, user=None):
       .then(function(pair){{
         var code = pair[0], data = pair[1];
         btn.disabled = false; btn.textContent = 'Submit application';
-        if (code === 200 && data.ok) {{
+        if (code === 200 && data && data.ok) {{
+          var sent = payload();
           form.style.display = 'none';
-          show(ok, err, data.message || 'Application received.');
+          err.classList.remove('on');
+          var ref = document.getElementById('pRef');
+          if (ref) ref.textContent = data.reference || (data.id ? String(data.id).slice(0, 8).toUpperCase() : 'received');
+          var mail = document.getElementById('pMail');
+          if (mail) {{
+            mail.textContent = sent.contact_email
+              ? 'Sent for ' + sent.server_name + '. We reply to ' + sent.contact_email + '.'
+              : 'We reply to the email address on your application.';
+          }}
+          if (done) {{
+            done.classList.add('on');
+            try {{ done.scrollIntoView({{block: 'center', behavior: 'smooth'}}); }} catch (e2) {{}}
+          }}
           return;
         }}
-        show(err, ok, (data && (data.message || data.error)) || 'That did not send. Try again.');
+        fail((data && (data.message || data.error)) || FAIL_TEXT);
       }}).catch(function(){{
         btn.disabled = false; btn.textContent = 'Submit application';
-        show(err, ok, 'Network problem - try again in a moment.');
+        fail('Network problem - your application was not sent. Check your connection and try again.');
       }});
   }});
 }})();
@@ -732,7 +769,15 @@ def support_page(c, user=None):
   <p style="margin-top:16px"><a class="btn btn-ghost" href="{discord}" rel="noopener" target="_blank">Or ask on Discord</a></p>
   <div class="auth-card" style="margin-top:26px" data-testid="support-form-card">
     <div id="tErr" class="auth-alert auth-alert--err" role="alert"></div>
-    <div id="tOk" class="auth-alert auth-alert--ok" role="status"></div>
+    <div id="tDone" class="done-card" role="status">
+      <div class="done-tick">&#10003;</div>
+      <h3>Ticket submitted</h3>
+      <p>Your ticket is in the support queue with the number below. Quote it on Discord and we can find it
+      instantly; we reply by email.</p>
+      <p class="done-ref">Ticket <b id="tRef">-</b></p>
+      <p id="tMail"></p>
+      <p style="margin-top:16px"><a class="btn btn-ghost" href="/support">Open another ticket</a></p>
+    </div>
     <form id="ticketForm" novalidate>{fields}
       <button type="submit" class="auth-btn" id="tSubmit">Send ticket</button>
       <p class="fine" style="margin-top:12px">Never include your password or card details - we will never ask for them.</p>
@@ -743,10 +788,19 @@ def support_page(c, user=None):
 (function(){{
   var form = document.getElementById('ticketForm');
   if (!form) return;
-  var err = document.getElementById('tErr'), ok = document.getElementById('tOk'), btn = document.getElementById('tSubmit');
-  var show = function(box, other, text){{ if (other) other.classList.remove('show'); box.textContent = text; box.classList.add('show'); }};
+  var err = document.getElementById('tErr'), done = document.getElementById('tDone'), btn = document.getElementById('tSubmit');
+  // `.auth-alert` only shows once it carries `.on` (see the note on the partnership page) - `.show` did nothing,
+  // so "Ticket FL-XXXXXX created" was written into a hidden box and the sender never saw it.
+  var FAIL_TEXT = 'That did not send. Try again.';
+  var fail = function(text){{
+    if (done) done.classList.remove('on');
+    err.textContent = text || FAIL_TEXT;
+    err.classList.add('on');
+    try {{ err.scrollIntoView({{block: 'center', behavior: 'smooth'}}); }} catch (e) {{}}
+  }};
   form.addEventListener('submit', function(e){{
     e.preventDefault();
+    err.classList.remove('on');
     var out = {{}};
     ['email','category','subject','launcher_version','message'].forEach(function(k){{
       var el = form.querySelector('[name="'+k+'"]');
@@ -759,15 +813,25 @@ def support_page(c, user=None):
       .then(function(pair){{
         var code = pair[0], data = pair[1];
         btn.disabled = false; btn.textContent = 'Send ticket';
-        if (code === 200 && data.ok) {{
+        if (code === 200 && data && data.ok) {{
           form.style.display = 'none';
-          show(ok, err, (data.ticket ? 'Ticket ' + data.ticket + ' created. ' : '') + (data.message || 'We have it.'));
+          err.classList.remove('on');
+          var ref = document.getElementById('tRef');
+          if (ref) ref.textContent = data.ticket || 'received';
+          var mail = document.getElementById('tMail');
+          if (mail) {{
+            mail.textContent = out.email ? 'We reply to ' + out.email + ' about "' + out.subject + '".' : '';
+          }}
+          if (done) {{
+            done.classList.add('on');
+            try {{ done.scrollIntoView({{block: 'center', behavior: 'smooth'}}); }} catch (e2) {{}}
+          }}
           return;
         }}
-        show(err, ok, (data && (data.message || data.error)) || 'That did not send. Try again.');
+        fail((data && (data.message || data.error)) || FAIL_TEXT);
       }}).catch(function(){{
         btn.disabled = false; btn.textContent = 'Send ticket';
-        show(err, ok, 'Network problem - try again in a moment.');
+        fail('Network problem - your ticket was not sent. Check your connection and try again.');
       }});
   }});
 }})();
@@ -1080,6 +1144,17 @@ _AUTH_STYLES = """<style>
 .auth-alert.on{display:block}
 .auth-alert--err{background:rgba(255,107,107,.1);border:1px solid rgba(255,107,107,.35);color:#ffa8a8}
 .auth-alert--ok{background:rgba(52,211,153,.1);border:1px solid rgba(52,211,153,.35);color:#a7f3d0}
+/* The receipt a visitor sees after a partnership application or a support ticket is stored. */
+.done-card{display:none}
+.done-card.on{display:block}
+.done-tick{width:46px;height:46px;border-radius:50%;background:rgba(52,211,153,.14);border:1px solid rgba(52,211,153,.4);
+  color:#34d399;display:flex;align-items:center;justify-content:center;font-size:23px;font-weight:800;margin:0 0 14px}
+.done-card h3{margin:0 0 8px;font-size:21px;font-weight:800;letter-spacing:-.025em}
+.done-card p{margin:0 0 10px;font-size:13.5px;line-height:1.6;color:var(--mute, #9a9ca6)}
+.done-card .done-ref{display:inline-block;margin:4px 0 10px;padding:9px 12px;border-radius:9px;color:#fff;
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:14px;letter-spacing:.02em;
+  background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.13)}
+.done-card .btn{margin-top:6px}
 .auth-alert--warn{background:rgba(251,191,36,.1);border:1px solid rgba(251,191,36,.35);color:#fde68a}
 .auth-links{margin-top:18px;padding-top:16px;border-top:1px solid var(--line, rgba(255,255,255,.09));
   display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;font-size:13px;color:var(--mute, #9a9ca6)}

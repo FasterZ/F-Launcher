@@ -6,7 +6,10 @@
   'use strict';
 
   var state = { doc: null, schema: [], section: 'overview', dirty: false, pendingImage: null,
-              user: null, isDefaultPassword: false };
+              user: null, isDefaultPassword: false,
+              // Live counts for the two public queues. Null means "not read yet"; the objects carry
+              // { ok, waiting, total, message } so the panel can say "could not read" instead of "none".
+              counts: { partners: null, tickets: null } };
 
   var $ = function (sel) { return document.querySelector(sel); };
 
@@ -103,6 +106,8 @@
       setDirty(false);
       window.addEventListener('hashchange', route);
       route();
+      readQueues();
+      setInterval(readQueues, 60000);
     }).catch(function (e) {
       $('#content').innerHTML = '';
       var p = el('p', 'sec-head');
@@ -142,6 +147,11 @@
       b.dataset.key = q[0];
       b.appendChild(svg(q[1]));
       b.appendChild(el('span', null, q[2]));
+      var badge = el('span', 'count', '');
+      badge.dataset.count = q[0];
+      badge.style.cssText = 'background:rgba(255,92,92,.18);color:#ff9b9b';
+      badge.hidden = true;
+      b.appendChild(badge);
       b.onclick = function () { go(q[0]); };
       nav.appendChild(b);
     });
@@ -200,6 +210,76 @@
      ============================================================
      Both read from /api/admin/* , which only answers an admin session, and both write back through the same
      endpoint. Nothing a visitor submits is rendered here as HTML: it all goes in through textContent. */
+
+  /* ---- queue counts: "is anything waiting for me?" answered at a glance ----
+     A submission that landed in the database is worthless if the dashboard never says so, so the overview and
+     the sidebar both show how many rows are waiting. `ok:false` from the server (missing service key, database
+     down) is reported as an error, never as an empty queue. */
+  function readQueues() {
+    var get = function (url, waitingStatus) {
+      return api(url).then(function (res) {
+        var rows = (res && res.rows) || [];
+        return {
+          ok: !(res && res.ok === false),
+          waiting: rows.filter(function (r) { return (r.status || waitingStatus) === waitingStatus; }).length,
+          total: rows.length,
+          message: (res && res.message) || ''
+        };
+      }).catch(function (e) {
+        return { ok: false, waiting: 0, total: 0, message: e.message || 'request failed' };
+      });
+    };
+    return Promise.all([get('/api/admin/partners', 'pending'), get('/api/admin/tickets', 'open')])
+      .then(function (r) {
+        state.counts = { partners: r[0], tickets: r[1] };
+        updateCountBadges();
+        return state.counts;
+      });
+  }
+
+  function updateCountBadges() {
+    ['partners', 'tickets'].forEach(function (k) {
+      var c = state.counts[k];
+      var b = document.querySelector('[data-count="' + k + '"]');
+      if (!b) return;
+      if (!c || !c.ok) { b.hidden = true; return; }
+      b.textContent = String(c.waiting);
+      b.hidden = c.waiting === 0;
+    });
+  }
+
+  function queueCards(box) {
+    var c = state.counts;
+    var make = function (key, data, label, blurb) {
+      var card = el('div', 'card');
+      card.style.cssText = 'padding:16px;cursor:pointer';
+      var n = el('b', null, '…');
+      n.style.fontSize = '26px';
+      if (data && !data.ok) { n.textContent = '!'; n.style.color = '#ff9b9b'; }
+      else if (data) { n.textContent = String(data.waiting); if (data.waiting > 0) n.style.color = '#3ddc84'; }
+      card.appendChild(n);
+      card.appendChild(el('span', null, label));
+      card.appendChild(el('p', 'card-hint',
+        data && !data.ok ? ('Could not read the queue: ' + (data.message || 'unknown error'))
+                          : blurb));
+      card.onclick = function () { go(key); };
+      box.appendChild(card);
+    };
+    make('partners', c.partners, 'partnership applications waiting', 'Submitted from /partnership. Approving one publishes it there.');
+    make('tickets', c.tickets, 'support tickets still open', 'Submitted from /support. Reply, set a status, or close it.');
+  }
+
+  function readError(what, message) {
+    var box = el('div', 'card');
+    box.style.cssText = 'padding:16px;border-color:rgba(255,92,92,.4);background:rgba(255,92,92,.07)';
+    var b = el('b', null, 'Could not read the ' + what + ' queue');
+    b.style.color = '#ff9b9b';
+    box.appendChild(b);
+    box.appendChild(el('p', 'card-hint',
+      (message || 'The server did not answer.') + ' — this is a failed read, NOT an empty queue. ' +
+      'Submissions may still be arriving; check the server key (SUPABASE_SERVICE_ROLE_KEY) and reload.'));
+    return box;
+  }
 
   function queueHead(title, blurb, onReload) {
     var head = el('div', 'sec-head');
@@ -279,8 +359,13 @@
     api('/api/admin/partners').then(function (res) {
       list.innerHTML = '';
       var rows = (res && res.rows) || [];
+      if (res && res.ok === false) {
+        list.appendChild(readError('partnership applications', res.message));
+        return;
+      }
       if (!rows.length) {
-        list.appendChild(el('p', 'card-hint', 'No applications yet.'));
+        list.appendChild(el('p', 'card-hint',
+          'No applications yet — the queue really is empty. New submissions appear here the second they are sent.'));
         return;
       }
       rows.forEach(function (r) {
@@ -373,8 +458,13 @@
     api('/api/admin/tickets').then(function (res) {
       list.innerHTML = '';
       var rows = (res && res.rows) || [];
+      if (res && res.ok === false) {
+        list.appendChild(readError('support tickets', res.message));
+        return;
+      }
       if (!rows.length) {
-        list.appendChild(el('p', 'card-hint', 'No tickets yet.'));
+        list.appendChild(el('p', 'card-hint',
+          'No tickets yet — the queue really is empty. New submissions appear here the second they are sent.'));
         return;
       }
       rows.forEach(function (t) {
@@ -471,6 +561,19 @@
       warn.appendChild(wt);
       wrap.appendChild(warn);
     }
+
+    var qg = el('div', 'group');
+    qg.appendChild(el('div', 'group-head', 'Waiting for you'));
+    var qb = el('div', 'group-body');
+    var qcards = el('div', 'cards');
+    qcards.appendChild(el('p', 'card-hint', 'Checking the queues…'));
+    qb.appendChild(qcards);
+    qg.appendChild(qb);
+    wrap.appendChild(qg);
+    readQueues().then(function () {
+      qcards.innerHTML = '';
+      queueCards(qcards);
+    });
 
     var cards = el('div', 'cards');
     [

@@ -646,10 +646,13 @@ class Handler(BaseHTTPRequestHandler):
                 "isGeneratedPassword": bool(user and auth.get("isDefault")),
             })
 
-        # /admin was the dashboard's old address and must not resolve to anything - not a redirect, not the
-        # static shell in admin/. Only /fasterz exists, and the guard below keeps it that way.
-        if clean == "/admin" or clean.startswith("/admin/") or clean in ("/admin.html", "/administrator"):
-            return self.not_found()
+        # /admin was the dashboard's old address. The dashboard itself lives at /fasterz and only /fasterz is
+        # routed; but a bookmark or a typed /admin used to dead-end on a 404, which reads as "there is no admin
+        # panel" and is exactly how a submission can look like it went nowhere. Send those old addresses to the
+        # real one instead - the guard further down still asks for a session before anything is shown.
+        if clean == "/admin" or clean == "/admin/" or clean.startswith("/admin/") or \
+                clean in ("/admin.html", "/administrator"):
+            return self.send(301, "", "text/plain; charset=utf-8", {"Location": DASH + "/"})
 
         # Nothing under data/ is ever served as a file: it holds the content document and, on a machine that
         # ran the old build, the password file. The dashboard reads content through /api/content instead.
@@ -912,12 +915,25 @@ class Handler(BaseHTTPRequestHandler):
             body = self.read_json() or {}
             tok = self.current_supabase_token(auth)
             res = fl_store.submit_partner_application(body, token=tok)
+            # A short reference the applicant can quote. It is derived from the row id, so it only exists when a
+            # row really was written - the page shows it as the receipt.
+            if res.get("ok"):
+                res["reference"] = "PA-" + str(res.get("id") or "").replace("-", "")[:6].upper()
+                print("[partnership] stored %s (%s) for %s" % (res["reference"], res.get("id"),
+                                                               body.get("server_name") or "?"), flush=True)
+            else:
+                print("[partnership] rejected: %s" % (res.get("message"),), flush=True)
             return self.json(200 if res.get("ok") else 400, res)
 
         if method == "POST" and path in ("/api/support/ticket", "/api/support/tickets"):
             body = self.read_json() or {}
             tok = self.current_supabase_token(auth)
             res = fl_store.submit_support_ticket(body, token=tok)
+            if res.get("ok"):
+                print("[support] stored %s (%s) category=%s" % (res.get("ticket"), res.get("id"),
+                                                                body.get("category")), flush=True)
+            else:
+                print("[support] rejected: %s" % (res.get("message"),), flush=True)
             return self.json(200 if res.get("ok") else 400, res)
 
         if method == "POST" and path == "/api/auth/profile":
