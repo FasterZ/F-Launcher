@@ -135,6 +135,17 @@
       nav.appendChild(b);
     });
 
+    nav.appendChild(el('div', 'side-group', 'Queues'));
+    [['partners', 'server', 'Partnership applications'],
+     ['tickets', 'chat', 'Support tickets']].forEach(function (q) {
+      var b = el('button', 'nav-item');
+      b.dataset.key = q[0];
+      b.appendChild(svg(q[1]));
+      b.appendChild(el('span', null, q[2]));
+      b.onclick = function () { go(q[0]); };
+      nav.appendChild(b);
+    });
+
     var acc = el('button', 'nav-item');
     acc.dataset.key = 'account';
     acc.appendChild(svg('lock'));
@@ -164,7 +175,8 @@
 
   function route() {
     var key = (location.hash || '').replace(/^#\/?/, '') || 'overview';
-    var known = key === 'overview' || key === 'account' || state.schema.some(function (s) { return s.key === key; });
+    var known = key === 'overview' || key === 'account' || key === 'partners' || key === 'tickets' ||
+                state.schema.some(function (s) { return s.key === key; });
     state.section = known ? key : 'overview';
     render();
   }
@@ -176,8 +188,252 @@
     document.body.classList.remove('nav-open');
     if (state.section === 'overview') renderOverview();
     else if (state.section === 'account') renderAccount();
+    else if (state.section === 'partners') renderPartners();
+    else if (state.section === 'tickets') renderTickets();
     else renderSection(state.section);
     $('#content').scrollTop = 0;
+  }
+
+
+  /* ============================================================
+     queues: partnership applications and support tickets
+     ============================================================
+     Both read from /api/admin/* , which only answers an admin session, and both write back through the same
+     endpoint. Nothing a visitor submits is rendered here as HTML: it all goes in through textContent. */
+
+  function queueHead(title, blurb, onReload) {
+    var head = el('div', 'sec-head');
+    head.appendChild(el('h1', null, title));
+    head.appendChild(el('p', null, blurb));
+    var bar = el('div');
+    bar.style.cssText = 'display:flex;gap:8px;margin:14px 0 4px;flex-wrap:wrap';
+    var refresh = el('button', 'btn btn-ghost');
+    refresh.appendChild(svg('undo'));
+    refresh.appendChild(el('span', null, 'Reload'));
+    refresh.onclick = onReload;
+    bar.appendChild(refresh);
+    head.appendChild(bar);
+    return head;
+  }
+
+  function pillFor(text, tone) {
+    var p = el('span', 'status', text);
+    p.style.cssText = 'padding:3px 9px;border-radius:999px;font-size:12px;letter-spacing:.02em';
+    if (tone === 'ok') { p.style.background = 'rgba(31,182,106,.16)'; p.style.color = '#3ddc84'; }
+    else if (tone === 'bad') { p.style.background = 'rgba(255,80,80,.16)'; p.style.color = '#ff7b7b'; }
+    else { p.style.background = 'rgba(255,255,255,.09)'; }
+    return p;
+  }
+
+  function fieldBlock(label, control) {
+    var f = el('div', 'field');
+    var top = el('div', 'field-top');
+    top.appendChild(el('label', null, label));
+    f.appendChild(top);
+    f.appendChild(control);
+    return f;
+  }
+
+  function textArea(value, rows) {
+    var t = el('textarea', 'input');
+    t.rows = rows || 3;
+    t.value = value || '';
+    t.style.cssText = 'width:100%;padding:10px;border-radius:10px;border:1px solid rgba(255,255,255,.14);' +
+                      'background:rgba(255,255,255,.04);color:inherit;font:inherit;resize:vertical';
+    return t;
+  }
+
+  function selectFrom(options, value) {
+    var sel = el('select', 'input');
+    sel.style.cssText = 'padding:9px 10px;border-radius:10px;border:1px solid rgba(255,255,255,.14);' +
+                        'background:rgba(255,255,255,.04);color:inherit;font:inherit';
+    options.forEach(function (o) {
+      var opt = el('option', null, o[1]);
+      opt.value = o[0];
+      if (o[0] === value) opt.selected = true;
+      sel.appendChild(opt);
+    });
+    return sel;
+  }
+
+  function toast(msg, bad) {
+    var st = $('#status');
+    if (!st) return;
+    st.textContent = msg;
+    st.classList.toggle('bad', !!bad);
+    setTimeout(function () { st.textContent = 'Ready'; st.classList.remove('bad'); }, 4000);
+  }
+
+  function renderPartners() {
+    var c = $('#content');
+    c.innerHTML = '';
+    var wrap = el('div', 'wrap-admin');
+    wrap.appendChild(queueHead('Partnership applications',
+      'Every "Apply for Partnership" submission lands here. Approving a row publishes it on /partnership — ' +
+      'and its contact details appear only if "show contact publicly" is ticked.', renderPartners));
+    var list = el('div', 'list');
+    list.appendChild(el('p', 'card-hint', 'Loading…'));
+    wrap.appendChild(list);
+    c.appendChild(wrap);
+
+    api('/api/admin/partners').then(function (res) {
+      list.innerHTML = '';
+      var rows = (res && res.rows) || [];
+      if (!rows.length) {
+        list.appendChild(el('p', 'card-hint', 'No applications yet.'));
+        return;
+      }
+      rows.forEach(function (r) {
+        var card = el('div', 'card');
+        card.style.cssText = 'padding:16px;margin-bottom:12px';
+
+        var top = el('div');
+        top.style.cssText = 'display:flex;gap:10px;align-items:center;flex-wrap:wrap';
+        top.appendChild(el('b', null, r.server_name || '(no name)'));
+        top.appendChild(pillFor(r.status || 'pending', r.status === 'approved' ? 'ok' : (r.status === 'rejected' ? 'bad' : '')));
+        var when = el('span', 'card-hint', (r.created_at || '').slice(0, 10));
+        top.appendChild(when);
+        card.appendChild(top);
+
+        var meta = el('p', 'card-hint');
+        meta.textContent = [r.region, r.player_capacity ? r.player_capacity + ' slots' : '',
+                            r.server_address, r.website].filter(Boolean).join('  ·  ');
+        card.appendChild(meta);
+
+        var contact = el('p');
+        contact.style.cssText = 'margin-top:8px;font-size:14px';
+        contact.textContent = 'Contact: ' + (r.contact_name || '') + ' <' + (r.contact_email || '') + '>' +
+                              (r.contact_discord ? ' · Discord ' + r.contact_discord : '');
+        card.appendChild(contact);
+
+        var desc = el('p');
+        desc.style.cssText = 'margin-top:8px;font-size:14px;opacity:.85;white-space:pre-wrap';
+        desc.textContent = r.description || '';
+        card.appendChild(desc);
+
+        var status = selectFrom([['pending', 'Pending'], ['approved', 'Approved'], ['rejected', 'Rejected']], r.status);
+        var blurb = textArea(r.public_blurb || '', 2);
+        blurb.placeholder = 'Public blurb shown on /partnership (leave empty to reuse the application text)';
+        var note = textArea(r.admin_note || '', 2);
+        note.placeholder = 'Internal note (never shown publicly)';
+        var toggleWrap = el('label');
+        toggleWrap.style.cssText = 'display:flex;gap:8px;align-items:center;margin-top:8px;font-size:14px';
+        var toggle = el('input');
+        toggle.type = 'checkbox';
+        toggle.checked = !!r.contact_public;
+        toggleWrap.appendChild(toggle);
+        toggleWrap.appendChild(el('span', null, 'Show contact publicly (only after approval)'));
+
+        var tools = el('div');
+        tools.style.cssText = 'display:grid;gap:10px;margin-top:12px;max-width:640px';
+        tools.appendChild(fieldBlock('Status', status));
+        tools.appendChild(fieldBlock('Public blurb', blurb));
+        tools.appendChild(fieldBlock('Internal note', note));
+        tools.appendChild(toggleWrap);
+        card.appendChild(tools);
+
+        var save = el('button', 'btn btn-primary btn-sm');
+        save.style.marginTop = '12px';
+        save.appendChild(svg('check'));
+        save.appendChild(el('span', null, 'Save'));
+        save.onclick = function () {
+          save.disabled = true;
+          api('/api/admin/partners/' + r.id, {
+            method: 'POST',
+            headers: { 'content-type': 'application/json' },
+            body: JSON.stringify({ status: status.value, public_blurb: blurb.value, admin_note: note.value,
+                                   contact_public: toggle.checked })
+          }).then(function (out) {
+            save.disabled = false;
+            toast(out && out.ok ? 'Saved ' + (r.server_name || '') : 'Could not save', !(out && out.ok));
+            if (out && out.ok) renderPartners();
+          }).catch(function () { save.disabled = false; toast('Could not save', true); });
+        };
+        card.appendChild(save);
+        list.appendChild(card);
+      });
+    }).catch(function () {
+      list.innerHTML = '';
+      list.appendChild(el('p', 'card-hint', 'Could not load applications.'));
+    });
+  }
+
+  function renderTickets() {
+    var c = $('#content');
+    c.innerHTML = '';
+    var wrap = el('div', 'wrap-admin');
+    wrap.appendChild(queueHead('Support tickets',
+      'Everything sent through /support. Set a status, write the reply that goes out by email, and keep the ' +
+      'priority honest.', renderTickets));
+    var list = el('div', 'list');
+    list.appendChild(el('p', 'card-hint', 'Loading…'));
+    wrap.appendChild(list);
+    c.appendChild(wrap);
+
+    api('/api/admin/tickets').then(function (res) {
+      list.innerHTML = '';
+      var rows = (res && res.rows) || [];
+      if (!rows.length) {
+        list.appendChild(el('p', 'card-hint', 'No tickets yet.'));
+        return;
+      }
+      rows.forEach(function (t) {
+        var card = el('div', 'card');
+        card.style.cssText = 'padding:16px;margin-bottom:12px';
+
+        var top = el('div');
+        top.style.cssText = 'display:flex;gap:10px;align-items:center;flex-wrap:wrap';
+        top.appendChild(el('b', null, t.subject || '(no subject)'));
+        top.appendChild(pillFor(t.status || 'open', t.status === 'resolved' || t.status === 'closed' ? 'ok' : ''));
+        top.appendChild(pillFor(t.priority || 'normal', t.priority === 'urgent' || t.priority === 'high' ? 'bad' : ''));
+        top.appendChild(el('span', 'card-hint', (t.created_at || '').slice(0, 16).replace('T', ' ')));
+        card.appendChild(top);
+
+        var meta = el('p', 'card-hint');
+        meta.textContent = (t.email || '') + ' · ' + (t.category || 'general') +
+                           (t.launcher_version ? ' · launcher ' + t.launcher_version : '');
+        card.appendChild(meta);
+
+        var msg = el('p');
+        msg.style.cssText = 'margin-top:8px;font-size:14px;opacity:.88;white-space:pre-wrap';
+        msg.textContent = t.message || '';
+        card.appendChild(msg);
+
+        var status = selectFrom([['open', 'Open'], ['in_progress', 'In progress'], ['resolved', 'Resolved'], ['closed', 'Closed']], t.status);
+        var prio = selectFrom([['low', 'Low'], ['normal', 'Normal'], ['high', 'High'], ['urgent', 'Urgent']], t.priority);
+        var reply = textArea(t.admin_reply || '', 3);
+        reply.placeholder = 'Reply to send to ' + (t.email || 'the player');
+
+        var tools = el('div');
+        tools.style.cssText = 'display:grid;gap:10px;margin-top:12px;max-width:640px';
+        tools.appendChild(fieldBlock('Status', status));
+        tools.appendChild(fieldBlock('Priority', prio));
+        tools.appendChild(fieldBlock('Reply', reply));
+        card.appendChild(tools);
+
+        var save = el('button', 'btn btn-primary btn-sm');
+        save.style.marginTop = '12px';
+        save.appendChild(svg('check'));
+        save.appendChild(el('span', null, 'Save'));
+        save.onclick = function () {
+          save.disabled = true;
+          api('/api/admin/tickets/' + t.id, {
+            method: 'POST',
+            headers: { 'content-type': 'application/json' },
+            body: JSON.stringify({ status: status.value, priority: prio.value, admin_reply: reply.value })
+          }).then(function (out) {
+            save.disabled = false;
+            toast(out && out.ok ? 'Ticket saved' : 'Could not save', !(out && out.ok));
+            if (out && out.ok) renderTickets();
+          }).catch(function () { save.disabled = false; toast('Could not save', true); });
+        };
+        card.appendChild(save);
+        list.appendChild(card);
+      });
+    }).catch(function () {
+      list.innerHTML = '';
+      list.appendChild(el('p', 'card-hint', 'Could not load tickets.'));
+    });
   }
 
   /* ============================================================

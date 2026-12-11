@@ -25,10 +25,6 @@
     {
       "src": "static/**",
       "use": "@vercel/static"
-    },
-    {
-      "src": "admin/**",
-      "use": "@vercel/static"
     }
   ],
   "routes": [
@@ -41,26 +37,23 @@
       "status": 404
     },
     {
-      "src": "/static/(.*)",
-      "headers": {
-        "cache-control": "public, max-age=86400, stale-while-revalidate=604800"
-      },
-      "continue": true
+      "src": "/admin",
+      "status": 404
     },
     {
       "src": "/admin/(.*)",
+      "status": 404
+    },
+    {
+      "src": "/admin.html",
+      "status": 404
+    },
+    {
+      "src": "/static/(.*)",
       "headers": {
-        "cache-control": "no-store"
+        "cache-control": "public, max-age=31536000, immutable"
       },
       "continue": true
-    },
-    {
-      "src": "/fasterz",
-      "dest": "/admin/index.html"
-    },
-    {
-      "src": "/fasterz/(.*)",
-      "dest": "/admin/$1"
     },
     {
       "handle": "filesystem"

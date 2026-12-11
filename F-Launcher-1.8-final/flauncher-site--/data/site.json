@@ -581,15 +581,15 @@
     ]
   },
   "partners": {
-    "eyebrow": "Partners",
+    "eyebrow": "Partnership",
     "title": "The people we build with.",
-    "linkLabel": "All partners",
-    "linkHref": "/#partners",
+    "linkLabel": "Apply for Partnership",
+    "linkHref": "/partnership",
     "card": {
-      "kicker": "Hosting partner",
+      "kicker": "Partnership",
       "name": "Server partners",
       "title": "Give players a server that is already warm.",
-      "text": "Partners get a listing inside F Launcher with live player counts and one-click joins straight into a matching instance. Ryzen nodes, NVMe storage and always-on DDoS protection on your side of the wire.",
+      "text": "Approved partners get a listing inside F Launcher and on this site, with a one-click join straight into a matching instance. Every application is read by a person, and an approved listing shows only the contact details the partner agreed to publish.",
       "chips": [
         "Ryzen nodes",
         "NVMe storage",
@@ -597,12 +597,12 @@
         "One-click join"
       ],
       "primary": {
-        "label": "Apply as a partner",
-        "href": "/download"
+        "label": "Apply for Partnership",
+        "href": "/partnership"
       },
       "secondary": {
-        "label": "Read the guidelines",
-        "href": "/#partners"
+        "label": "How it works",
+        "href": "/partnership"
       }
     }
   },
@@ -656,27 +656,33 @@
     "entries": [
       {
         "date": "Nov 26, 2026",
-        "title": "F Launcher v7.0.110",
-        "version": "v7.0.110",
-        "text": "Startup now runs through the Rust core. · Download and open the verified installer from the upgrade screen."
+        "title": "F Launcher 1.8.0",
+        "version": "v1.8.0",
+        "text": "The client ships as FLauncher 1.8 and the old build codename is gone. All 44 wardrobe items now render in their own colours - the model was being handed a database id it did not recognise, which is why six wings drew the same default pair. Capes and cloaks join the set using the client's ten real cape designs. Installer, portable build and patch republished for 1.8.0."
       },
       {
-        "date": "Nov 21, 2026",
-        "title": "F Launcher v7.0.109",
-        "version": "v7.0.109",
-        "text": "feat(voice+relay): allow launcher sessions on /v1/voice, drop deafened audio, unlock in-game group creation · perf: eliminate CSS box-shadow/left repaints, lazy-cache mod icons…"
+        "date": "Nov 26, 2026",
+        "title": "F Launcher 1.7.5",
+        "version": "v1.7.5",
+        "text": "Black-screen repair. 1.7.4's renderer asked for /assets/... from a file:// page, so the module 404'd, React never mounted and the window stayed black with no error anywhere. The entry is relative again, and three gates now refuse a build or a patch that carries an absolute asset URL."
       },
       {
-        "date": "Nov 21, 2026",
-        "title": "F Launcher v7.0.108",
-        "version": "v7.0.108",
-        "text": "fix(test): guard window.addEventListener in SSR/Node tests and preserve launcher view contracts · SHA-256 checksums"
+        "date": "Nov 26, 2026",
+        "title": "F Launcher 1.7.4",
+        "version": "v1.7.4",
+        "text": "Updates are code-only again - 18.1 MB down to 2.3 MB - because claiming the client pack in the patch manifest would have let an update sweep the player's mods and theme away. New cosmetics bridge writes config/f-launcher.json, the file the in-game client actually reads, so an equipped cosmetic finally appears in game."
       },
       {
-        "date": "Nov 21, 2026",
-        "title": "F Launcher v7.0.106",
-        "version": "v7.0.106",
-        "text": "Maintenance release. · SHA-256 checksums"
+        "date": "Nov 26, 2026",
+        "title": "F Launcher 1.7.3",
+        "version": "v1.7.3",
+        "text": "Fixed 1.7.2 leaving the launcher empty. A code patch installs its UI in %APPDATA%, but the IPC gate only allowed the resources folder, so the app loaded its own new UI and then refused every call it made: 0 versions, no loader, empty Mods page, downloads unavailable. A patch that cannot work now undoes itself instead of leaving a dead app."
+      },
+      {
+        "date": "Nov 26, 2026",
+        "title": "F Launcher 1.7.0",
+        "version": "v1.7.0",
+        "text": "The audit release. Microsoft sign-in moved to the endpoints that still exist, the retired F Client is identified by content instead of filename and swept from every folder the launcher owns, and startup maintenance now runs in sliced async steps - longest blocking slice 431 ms down to 8 ms."
       }
     ]
   },
@@ -689,11 +695,11 @@
       "text": "Reach the team and community on Discord, or browse common crash & account fixes.",
       "primary": {
         "label": "Ask on Discord",
-        "href": "/download"
+        "href": "https://discord.gg/JJUwWnenRg"
       },
       "secondary": {
         "label": "Support hub",
-        "href": "/download"
+        "href": "/support"
       }
     },
     "items": [
@@ -832,8 +838,8 @@
             "href": "/#servers"
           },
           {
-            "label": "Partners",
-            "href": "/#partners"
+            "label": "Partnership",
+            "href": "/partnership"
           },
           {
             "label": "Changelog",
@@ -879,11 +885,11 @@
           },
           {
             "label": "Discord ↗",
-            "href": "/download"
+            "href": "https://discord.gg/JJUwWnenRg"
           },
           {
             "label": "YouTube ↗",
-            "href": "/download"
+            "href": "https://www.youtube.com/@FLauncher"
           }
         ]
       }
@@ -892,12 +898,12 @@
       {
         "label": "Discord",
         "icon": "discord",
-        "href": "/download"
+        "href": "https://discord.gg/JJUwWnenRg"
       },
       {
         "label": "YouTube",
         "icon": "youtube",
-        "href": "/download"
+        "href": "https://www.youtube.com/@FLauncher"
       }
     ],
     "legal": "Not an official Minecraft product. Not approved by or associated with Mojang Studios or Microsoft.",
@@ -1197,5 +1203,10 @@
         }
       ]
     }
+  },
+  "partnership": {
+    "eyebrow": "Partnership",
+    "title": "Apply for Partnership",
+    "lede": "Run a Minecraft server? Apply below and a person reads it - no form robot, no auto-approval. Approved servers appear on this site with the contact details you agree to publish, and get a listing inside F Launcher."
   }
 }

@@ -49,7 +49,8 @@ AUTH_FILE = os.path.join(DATA_DIR, "auth.json")
 COOKIE = "fl_session"
 # Player-facing JSON endpoints. Everything else under /api/ belongs to the dashboard and needs an admin session;
 # these four do not, because they act on the caller's own Supabase token and the database decides what is allowed.
-PUBLIC_API = ("/api/account/overview", "/api/fplus/checkout", "/api/store/buy", "/api/content/public")
+PUBLIC_API = ("/api/account/overview", "/api/fplus/checkout", "/api/store/buy", "/api/content/public",
+              "/api/partnership/apply", "/api/support/ticket")
 
 DASH = "/fasterz"          # public URL of the dashboard (the folder on disk stays "admin")
 DASH_DIR = "admin"
@@ -463,6 +464,19 @@ class Handler(BaseHTTPRequestHandler):
         sess = supabase_auth.unpack_session_cookie(raw, auth.get("secret", ""))
         return sess.get("access_token") if sess else None
 
+    COOKIE_DOMAIN = "flauncher.site"
+
+    def cookie_domain_attr(self):
+        """Attach the cookie to the whole site, not one host.
+
+        flauncher.site 308s to www.flauncher.site, so a session created on one side used to be invisible on the
+        other — sign in on www, land on the apex, and every page claimed "sign in first".
+        """
+        host = (self.headers.get("X-Forwarded-Host") or self.headers.get("Host") or "").split(":")[0].strip().lower()
+        if host == self.COOKIE_DOMAIN or host.endswith("." + self.COOKIE_DOMAIN):
+            return "; Domain=." + self.COOKIE_DOMAIN
+        return ""
+
     def is_https(self):
         return (self.headers.get("X-Forwarded-Proto") or "").lower() == "https"
 
@@ -471,13 +485,13 @@ class Handler(BaseHTTPRequestHandler):
                  "Max-Age=%d" % max_age]
         if self.is_https():
             parts.append("Secure")
-        return "; ".join(parts)
+        return "; ".join(parts) + self.cookie_domain_attr()
 
     def clear_cookie_header(self):
         parts = ["%s=" % COOKIE, "Path=/", "HttpOnly", "SameSite=Lax", "Max-Age=0"]
         if self.is_https():
             parts.append("Secure")
-        return "; ".join(parts)
+        return "; ".join(parts) + self.cookie_domain_attr()
 
     def user_cookie_header(self, session_dict, auth, max_age=supabase_auth.USER_SESSION_DAYS * 86400):
         token = supabase_auth.pack_session_cookie(session_dict, auth.get("secret", ""))
@@ -485,19 +499,28 @@ class Handler(BaseHTTPRequestHandler):
                  "Max-Age=%d" % max_age]
         if self.is_https():
             parts.append("Secure")
-        return "; ".join(parts)
+        return "; ".join(parts) + self.cookie_domain_attr()
 
     def clear_user_cookie_header(self):
         parts = ["%s=" % supabase_auth.USER_COOKIE, "Path=/", "HttpOnly", "SameSite=Lax", "Max-Age=0"]
         if self.is_https():
             parts.append("Secure")
-        return "; ".join(parts)
+        return "; ".join(parts) + self.cookie_domain_attr()
 
     def redirect(self, location, cookie=None):
         extra = {"Location": location, "Cache-Control": "no-store"}
         if cookie:
             extra["Set-Cookie"] = cookie
         return self.send(302, b"", "text/html; charset=utf-8", extra)
+
+    def page_content(self):
+        """The content document plus the approved partner listings it is allowed to show."""
+        c = load_content()
+        try:
+            c["partnersPublic"] = fl_store.partners_public()
+        except Exception:
+            c["partnersPublic"] = []
+        return c
 
     def login_page(self, auth, user):
         if user:
@@ -623,6 +646,11 @@ class Handler(BaseHTTPRequestHandler):
                 "isGeneratedPassword": bool(user and auth.get("isDefault")),
             })
 
+        # /admin was the dashboard's old address and must not resolve to anything - not a redirect, not the
+        # static shell in admin/. Only /fasterz exists, and the guard below keeps it that way.
+        if clean == "/admin" or clean.startswith("/admin/") or clean in ("/admin.html", "/administrator"):
+            return self.not_found()
+
         # --- the dashboard and its data API need an admin session; /admin no longer exists
         if is_dash(clean) and not user:
             return self.redirect(DASH + "/login")
@@ -653,22 +681,37 @@ class Handler(BaseHTTPRequestHandler):
                 return self.json(404, {"error": "No previous version yet"})
             return self.json(200, prev)
 
+        # The two dashboard queues. Reads only, and only after route_get's own guard has already refused anyone
+        # without a dashboard session; the writes for these live in route_write.
+        if clean == "/api/admin/partners":
+            return self.json(200, fl_store.admin_partner_applications())
+
+        if clean == "/api/admin/tickets":
+            return self.json(200, fl_store.admin_support_tickets())
+
         if clean == DASH:
             return self.send(301, "", "text/html", {"Location": DASH + "/"})
 
         # Resolve optional shared Supabase user for public & account pages
         sb_user, sb_refreshed, _ = self.current_supabase_user(auth, include_stats=False)
-        extra_hdrs = {"Set-Cookie": self.user_cookie_header(sb_refreshed, auth)} if sb_refreshed else None
+        if sb_refreshed:
+            extra_hdrs = {"Set-Cookie": self.user_cookie_header(sb_refreshed, auth)}
+        elif not sb_user and self.cookie(supabase_auth.USER_COOKIE):
+            # A session cookie the server cannot use (expired, or signed with a secret this deployment no longer
+            # has) used to sit in the browser for 14 days, so every page said "sign in first" to somebody who
+            # had just signed in. Expire it and let them sign in again.
+            extra_hdrs = {"Set-Cookie": self.clear_user_cookie_header()}
+        else:
+            extra_hdrs = None
 
         # Anonymous visitors all get byte-identical HTML, so let the CDN answer them: one minute fresh, then
         # ten minutes of stale-while-revalidate while the function rebuilds it in the background. Anyone signed
         # in — Supabase member or dashboard admin — or with a token just refreshed gets no-store, so nothing
         # private is ever shared. (load_auth() is always a truthy dict, so it cannot be the test.)
-        sys.stderr.write("DBG sb_user=%r refreshed=%r user=%r\n" % (sb_user, sb_refreshed, user))
-        if sb_user or sb_refreshed or user:
-            page_cache = {"Cache-Control": "no-store"}
-        else:
-            page_cache = {"Cache-Control": "public, s-maxage=60, stale-while-revalidate=600"}
+        # Every page differs by who is signed in - the header alone shows it - so nothing here is publicly
+        # cacheable. A CDN copy of the anonymous page is exactly what made a signed-in visitor see "Sign in
+        # first" (or "Sign in to buy") on a page that had just been built for them.
+        page_cache = {"Cache-Control": "no-store"}
 
         # ----- Shared Supabase Auth & Account routes
         qs = parse_qs(parsed.query)
@@ -738,7 +781,7 @@ class Handler(BaseHTTPRequestHandler):
 
         # ----- pages
         if clean == "/":
-            return self.send(200, render.home(load_content(), user=sb_user), extra=page_cache)
+            return self.send(200, render.home(self.page_content(), user=sb_user), extra=page_cache)
 
         if clean in ("/news", "/news/"):
             return self.send(200, render.news_index(load_content(), user=sb_user), extra=page_cache)
@@ -750,11 +793,17 @@ class Handler(BaseHTTPRequestHandler):
                 return self.not_found()
             return self.send(200, page, extra=page_cache)
 
+        if clean in ("/partnership", "/partnership/", "/partners", "/partners/", "/partners/apply"):
+            return self.send(200, render.partnership_page(self.page_content(), user=sb_user), extra=page_cache)
+
+        if clean in ("/support", "/support/", "/support/ticket", "/support/hub"):
+            return self.send(200, render.support_page(load_content(), user=sb_user), extra=page_cache)
+
         if clean in ("/download", "/download/"):
             return self.send(200, render.download(load_content(), user=sb_user), extra=page_cache)
 
         info = clean.strip("/")
-        if info in ("terms", "privacy", "security", "support"):
+        if info in ("terms", "privacy", "security"):
             page = render.info_page(load_content(), info, user=sb_user)
             if page is None:
                 return self.not_found()
@@ -786,6 +835,7 @@ class Handler(BaseHTTPRequestHandler):
             ("/store", today, "weekly", "0.7"),
             ("/news", today, "weekly", "0.8"),
             ("/support", today, "monthly", "0.6"),
+            ("/partnership", today, "monthly", "0.6"),
             ("/security", today, "monthly", "0.5"),
             ("/terms", today, "monthly", "0.4"),
             ("/privacy", today, "monthly", "0.4"),
@@ -848,6 +898,18 @@ class Handler(BaseHTTPRequestHandler):
                 {"Set-Cookie": self.clear_user_cookie_header(), "Cache-Control": "no-store"},
             )
 
+        if method == "POST" and path in ("/api/partnership/apply", "/api/partners/apply"):
+            body = self.read_json() or {}
+            tok = self.current_supabase_token(auth)
+            res = fl_store.submit_partner_application(body, token=tok)
+            return self.json(200 if res.get("ok") else 400, res)
+
+        if method == "POST" and path in ("/api/support/ticket", "/api/support/tickets"):
+            body = self.read_json() or {}
+            tok = self.current_supabase_token(auth)
+            res = fl_store.submit_support_ticket(body, token=tok)
+            return self.json(200 if res.get("ok") else 400, res)
+
         if method == "POST" and path == "/api/auth/profile":
             return self.do_supabase_profile_update(auth)
 
@@ -878,6 +940,24 @@ class Handler(BaseHTTPRequestHandler):
             except Exception:
                 self.close_connection = True
             return self.json(401, {"error": "Not signed in", "login": DASH + "/login"})
+
+        if path == "/api/admin/partners" and method == "GET":
+            return self.json(200, fl_store.admin_partner_applications())
+
+        if path.startswith("/api/admin/partners/") and method == "POST":
+            row_id = path.rsplit("/", 1)[-1]
+            body = self.read_json() or {}
+            res = fl_store.admin_update_partner(row_id, body)
+            return self.json(200 if res.get("ok") else 400, res)
+
+        if path == "/api/admin/tickets" and method == "GET":
+            return self.json(200, fl_store.admin_support_tickets())
+
+        if path.startswith("/api/admin/tickets/") and method == "POST":
+            row_id = path.rsplit("/", 1)[-1]
+            body = self.read_json() or {}
+            res = fl_store.admin_update_ticket(row_id, body)
+            return self.json(200 if res.get("ok") else 400, res)
 
         if method == "POST" and path == "/api/account":
             return self.do_account(auth)

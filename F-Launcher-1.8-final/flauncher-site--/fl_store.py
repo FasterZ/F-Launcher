@@ -435,10 +435,142 @@ def tiers():
     return {
         "rate_cents_per_month": 299,
         "tiers": [
-            {"id": "fplus-1m", "months": 1, "price_cents": 599, "payable": True},
-            {"id": "fplus-3m", "months": 3, "price_cents": 897, "payable": True},
-            {"id": "fplus-6m", "months": 6, "price_cents": 1794, "payable": True},
-            {"id": "fplus-12m", "months": 12, "price_cents": 3588, "payable": True},
+            {"id": "fplus-1m", "months": 1, "price_cents": 299, "payable": True},
+            {"id": "fplus-3m", "months": 3, "price_cents": 899, "payable": True},
+            {"id": "fplus-6m", "months": 6, "price_cents": 1699, "payable": True},
+            {"id": "fplus-12m", "months": 12, "price_cents": 2999, "payable": True},
         ],
         "payments_ready": False,
     }
+
+
+# --------------------------------------------------------------------------- partnership & support
+#
+# Two public forms, two admin queues, one rule: the browser may only *submit*. Applications and tickets are
+# written by SECURITY DEFINER functions that validate and rate-limit server-side, and they are read back only
+# with the service role after the dashboard session has already been proven — a visitor's own token cannot
+# select another applicant's email address.
+
+CACHE_PARTNERS = 60.0
+
+
+def partners_public():
+    """Approved partners, as the public site is allowed to show them (contact only when an admin opted in)."""
+    if not supabase_url():
+        return []
+
+    def fetch():
+        status, data = _request("POST", "/rest/v1/rpc/partners_public", {})
+        return data if status < 400 and isinstance(data, list) else []
+
+    return _cached_read("partners", CACHE_PARTNERS, fetch)
+
+
+def submit_partner_application(payload, token=None):
+    if not supabase_url():
+        return {"ok": False, "message": "Applications are offline right now. Try again shortly."}
+    status, data = _request("POST", "/rest/v1/rpc/submit_partner_application", {"p": payload or {}}, token=token)
+    if status >= 400 or not isinstance(data, dict):
+        msg = data.get("message") if isinstance(data, dict) else None
+        return {"ok": False, "message": msg or "Could not send the application. Try again shortly."}
+    return data
+
+
+def submit_support_ticket(payload, token=None):
+    if not supabase_url():
+        return {"ok": False, "message": "Tickets are offline right now. Try again shortly."}
+    status, data = _request("POST", "/rest/v1/rpc/submit_support_ticket", {"p": payload or {}}, token=token)
+    if status >= 400 or not isinstance(data, dict):
+        msg = data.get("message") if isinstance(data, dict) else None
+        return {"ok": False, "message": msg or "Could not send the ticket. Try again shortly."}
+    return data
+
+
+def _admin_read(path):
+    key = service_key()
+    if not key:
+        return {"ok": False, "rows": [], "message": "The service key is not configured on this deployment."}
+    status, data = _request("GET", path, key=key)
+    if status >= 400 or not isinstance(data, list):
+        return {"ok": False, "rows": [], "message": (data or {}).get("message", "Could not read the queue.")}
+    return {"ok": True, "rows": data}
+
+
+PARTNER_SELECT = ("/rest/v1/partner_applications?select=id,created_at,server_name,server_address,region,"
+                  "player_capacity,contact_name,contact_email,contact_discord,website,description,status,"
+                  "admin_note,reviewed_at,public_blurb,contact_public&order=created_at.desc&limit=200")
+TICKET_SELECT = ("/rest/v1/support_tickets?select=id,created_at,email,category,subject,message,launcher_version,"
+                 "status,priority,admin_reply,replied_at&order=created_at.desc&limit=200")
+
+
+def admin_partner_applications():
+    return _admin_read(PARTNER_SELECT)
+
+
+def admin_support_tickets():
+    return _admin_read(TICKET_SELECT)
+
+
+def _admin_patch(table, row_id, patch):
+    key = service_key()
+    if not key:
+        return {"ok": False, "message": "The service key is not configured on this deployment."}
+    if not row_id or not re.fullmatch(r"[0-9a-fA-F-]{8,40}", str(row_id)):
+        return {"ok": False, "message": "That id does not look like a row id."}
+    path = ("/rest/v1/" + table + "?id=eq." + urllib.parse.quote(str(row_id)) +
+            "&select=id,status")
+    status, data = _request("PATCH", path, payload=patch, key=key,
+                            extra_headers={"prefer": "return=representation"})
+    if status >= 400:
+        msg = data.get("message") if isinstance(data, dict) else None
+        return {"ok": False, "message": msg or "Could not save."}
+    forget_read_cache()
+    row = data[0] if isinstance(data, list) and data else (data if isinstance(data, dict) else {})
+    return {"ok": True, "row": row}
+
+
+def admin_update_partner(row_id, patch):
+    clean = {}
+    if "status" in patch:
+        st = str(patch.get("status") or "").strip().lower()
+        if st not in ("pending", "approved", "rejected"):
+            return {"ok": False, "message": "status must be pending, approved or rejected"}
+        clean["status"] = st
+        if st in ("approved", "rejected"):
+            clean["reviewed_at"] = None  # set on the server below
+    if "admin_note" in patch:
+        clean["admin_note"] = str(patch.get("admin_note") or "")[:2000] or None
+    if "public_blurb" in patch:
+        clean["public_blurb"] = str(patch.get("public_blurb") or "")[:600] or None
+    if "contact_public" in patch:
+        clean["contact_public"] = bool(patch.get("contact_public"))
+    if not clean:
+        return {"ok": False, "message": "Nothing to change."}
+    if "reviewed_at" in clean:
+        clean["reviewed_at"] = time.strftime("%Y-%m-%dT%H:%M:%S", time.gmtime()) + "Z"
+    out = _admin_patch("partner_applications", row_id, clean)
+    if out.get("ok"):
+        forget_read_cache("partners")
+    return out
+
+
+def admin_update_ticket(row_id, patch):
+    clean = {}
+    if "status" in patch:
+        st = str(patch.get("status") or "").strip().lower()
+        if st not in ("open", "in_progress", "resolved", "closed"):
+            return {"ok": False, "message": "status must be open, in_progress, resolved or closed"}
+        clean["status"] = st
+    if "priority" in patch:
+        pr = str(patch.get("priority") or "").strip().lower()
+        if pr not in ("low", "normal", "high", "urgent"):
+            return {"ok": False, "message": "priority must be low, normal, high or urgent"}
+        clean["priority"] = pr
+    if "admin_reply" in patch:
+        reply = str(patch.get("admin_reply") or "")[:4000]
+        clean["admin_reply"] = reply or None
+        if reply:
+            clean["replied_at"] = time.strftime("%Y-%m-%dT%H:%M:%S", time.gmtime()) + "Z"
+    if not clean:
+        return {"ok": False, "message": "Nothing to change."}
+    return _admin_patch("support_tickets", row_id, clean)

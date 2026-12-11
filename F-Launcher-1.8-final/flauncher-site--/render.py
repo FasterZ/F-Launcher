@@ -4,6 +4,7 @@ Server-side rendering for the public site.
 Every function reads straight from the content document, so whatever an admin
 saves in /admin shows up on the next page load.
 """
+import os
 from html import escape as _esc
 
 import seo
@@ -31,7 +32,25 @@ def a_btn(cls, label, href, ic=None, target=None):
 
 
 # ----------------------------------------------------------------- shell
-SPRITE = open("static/sprite.svg", encoding="utf-8").read()
+_HERE = os.path.dirname(os.path.abspath(__file__))
+
+
+def _load_sprite():
+    """The inline icon sprite.
+
+    Read from next to this file first: a serverless function's working directory is not guaranteed, and a
+    missing sprite used to be an exception at import time - every page 500s instead of one icon going blank.
+    """
+    for path in (os.path.join(_HERE, "static", "sprite.svg"), "static/sprite.svg"):
+        try:
+            with open(path, encoding="utf-8") as fh:
+                return fh.read()
+        except OSError:
+            continue
+    return ""
+
+
+SPRITE = _load_sprite()
 
 
 def head(c, page_title=None, description=None, path="/", kind="website", image=None,
@@ -50,8 +69,9 @@ def head(c, page_title=None, description=None, path="/", kind="website", image=N
 <title>{esc(title)}</title>
 {seo_meta}
 <link rel="preload" href="/static/fonts/figtree.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%230a0a0a'/%3E%3Cpath fill='%23fff' d='M6 4h12v4.4h-7.6v3h6.2v4.4h-6.2V20H6z'/%3E%3C/svg%3E">
-<link rel="apple-touch-icon" href="{esc(seo.absolute(c, '/static/img/og.png'))}">
+<link rel="icon" type="image/png" sizes="32x32" href="/static/img/logo-32.png">
+<link rel="icon" type="image/png" sizes="512x512" href="/static/img/logo-512.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/static/img/logo-180.png">
 <link rel="alternate" type="application/rss+xml" title="{esc(s.get('name', 'F Launcher'))} news" href="{esc(seo.absolute(c, '/rss.xml'))}">
 <link rel="stylesheet" href="/static/css/site.css">
 <style>:root{{--blue:{esc(s.get('accent', '#1f6bff'))}}}</style>
@@ -124,7 +144,7 @@ def header(c, active="", user=None):
     out.append(f"""<header class="hdr" id="hdr">
   <div class="wrap hdr-in">
     <a class="brand" href="/" aria-label="{esc(s['name'])} home">
-      <svg class="brand-mark" aria-hidden="true"><use href="#i-logo"/></svg>
+      <img class="brand-mark" src="/static/img/logo.png" width="30" height="30" alt="" decoding="async" fetchpriority="high" style="border-radius:8px">
       <span>{esc(s['name'])}</span>
     </a>
     <nav class="nav" aria-label="Primary">{nav}</nav>
@@ -412,11 +432,43 @@ def servers(c):
 </div></section>"""
 
 
+def _approved_partner_cards(c):
+    """Approved partners come from the database, never from the content document.
+
+    A listing exists only because an admin approved it, and the contact line exists only because that admin
+    ticked "show contact" on the row - so this renders exactly what partners_public() returned, nothing else.
+    """
+    out = []
+    for r in (c.get("partnersPublic") or []):
+        if not isinstance(r, dict):
+            continue
+        bits = []
+        if r.get("region"):
+            bits.append('<span>%s</span>' % esc(r["region"]))
+        if r.get("website"):
+            bits.append('<a class="link-blue" href="%s" rel="noopener nofollow" target="_blank">Website</a>' % esc(r["website"]))
+        if r.get("contact"):
+            bits.append('<span class="pill pill--ok">%s</span>' % esc(r["contact"]))
+        out.append("""<article class="partner-card" data-testid="partner-listing">
+  <div class="partner-head">
+    <div class="partner-logo">%s</div>
+    <div><small>Approved partner</small><b>%s</b></div>
+  </div>
+  <p style="margin-top:12px">%s</p>
+  <div class="srv-tags" style="margin-top:14px">%s</div>
+</article>""" % (icon("server"), esc(r.get("server_name", "")), esc(r.get("blurb", "")), "".join(bits)))
+    return "".join(out)
+
+
 def partners(c):
     d = c["partners"]
     card = d.get("card", {})
     chips = "".join(f"<span>{esc(x)}</span>" for x in card.get("chips", []))
     p, s = card.get("primary", {}), card.get("secondary", {})
+    listed = _approved_partner_cards(c)
+    listed_html = ('<div class="srv-grid" style="margin-top:22px">%s</div>' % listed) if listed else (
+        '<p class="sub" style="margin-top:18px">No servers are listed yet. Approved partners show up here, '
+        'contact details included.</p>')
     return f"""<section class="sec sec-line" id="partners"><div class="wrap">
   <div class="split reveal">
     <div><span class="eyebrow">{esc(d.get('eyebrow', ''))}</span>
@@ -433,10 +485,11 @@ def partners(c):
     <div class="srv-tags" style="margin-top:16px">{chips}</div>
     <div class="partner-rack" aria-hidden="true"><span></span><span></span><span></span></div>
     <div class="partner-actions">
-      <a class="btn btn-solid" href="{esc(p.get('href', '#'))}">{esc(p.get('label', ''))} {icon('aur')}</a>
-      <a class="btn btn-ghost" href="{esc(s.get('href', '#'))}">{esc(s.get('label', ''))}</a>
+      <a class="btn btn-solid" href="{esc(p.get('href', '/partnership'))}">{esc(p.get('label', 'Apply for Partnership'))} {icon('aur')}</a>
+      <a class="btn btn-ghost" href="{esc(s.get('href', '/partnership'))}">{esc(s.get('label', 'How it works'))}</a>
     </div>
   </div>
+  {listed_html}
 </div></section>"""
 
 
@@ -535,6 +588,193 @@ def cta(c):
     <a class="btn btn-ghost" href="{esc(s.get('href', '#'))}">{esc(s.get('label', ''))}</a>
   </div>
 </div></section>"""
+
+
+# ----------------------------------------------------------------- partnership & support
+_SUPPORT_CATEGORIES = [
+    ("launcher", "The launcher (install, update, crash)"),
+    ("account", "Account, sign-in or password"),
+    ("payments", "F+ or coin purchase"),
+    ("game", "Mods, versions or a world"),
+    ("report", "Report a player or a bug"),
+    ("general", "Something else"),
+]
+
+
+def _field(label, name, kind="text", required=False, placeholder="", hint="", textarea=False, options=None, value=""):
+    """One labelled input. Kept in one place so both public forms stay identical in behaviour."""
+    req = " required" if required else ""
+    star = ' <span class="req">*</span>' if required else ""
+    if textarea:
+        control = ('<textarea id="%s" name="%s" class="auth-input" rows="5" placeholder="%s"%s>%s</textarea>'
+                   % (esc(name), esc(name), esc(placeholder), req, esc(value)))
+    elif options:
+        opts = "".join('<option value="%s">%s</option>' % (esc(v), esc(t)) for v, t in options)
+        control = '<select id="%s" name="%s" class="auth-input">%s</select>' % (esc(name), esc(name), opts)
+    else:
+        control = ('<input id="%s" name="%s" type="%s" class="auth-input" placeholder="%s"%s value="%s">'
+                   % (esc(name), esc(name), esc(kind), esc(placeholder), req, esc(value)))
+    note = ('<small class="fine">%s</small>' % esc(hint)) if hint else ""
+    return ('<div class="auth-field"><label for="%s">%s%s</label>%s%s</div>'
+            % (esc(name), esc(label), star, control, note))
+
+
+def partnership_page(c, user=None):
+    s = c["site"]
+    pw = c.get("partnership") or {}
+    email = (user or {}).get("email") or ""
+    name = (user or {}).get("display_name") or (user or {}).get("username") or ""
+    listed = _approved_partner_cards(c)
+    listed_html = ('<div class="srv-grid" style="margin-top:18px">%s</div>' % listed) if listed else ""
+    fields = "".join([
+        _field("Server name", "server_name", required=True, placeholder="e.g. Northlight SMP"),
+        _field("Server address", "server_address", placeholder="play.example.net"),
+        _field("Region", "region", placeholder="EU / NA / Asia"),
+        _field("Player capacity", "player_capacity", kind="number", placeholder="200"),
+        _field("Your name", "contact_name", required=True, value=name, placeholder="Who should we talk to?"),
+        _field("Email", "contact_email", kind="email", required=True, value=email, placeholder="you@example.com",
+               hint="Only this address and your name reach a human here. Nothing else is published."),
+        _field("Discord", "contact_discord", placeholder="username or invite link"),
+        _field("Website", "website", placeholder="https://example.net"),
+        _field("Tell us about the server", "description", required=True, textarea=True,
+               placeholder="How long has it run, what do players do, what would a partnership add?"),
+    ])
+    body = """{styles}
+<main id="main"><section class="sec" style="padding-top:46px"><div class="wrap" style="max-width:760px">
+  <span class="eyebrow">{eyebrow}</span>
+  <h1 class="h2" style="margin-top:14px">{title}</h1>
+  <p class="sub" style="margin-top:14px">{lede}</p>
+  <div class="auth-card" style="margin-top:26px" data-testid="partnership-form-card">
+    <div id="pErr" class="auth-alert auth-alert--err" role="alert"></div>
+    <div id="pOk" class="auth-alert auth-alert--ok" role="status"></div>
+    <form id="partnerForm" novalidate>{fields}
+      <button type="submit" class="auth-btn" id="pSubmit">Submit application</button>
+      <p class="fine" style="margin-top:12px">We read every application by hand. Approved servers get a listing
+      here with their contact details - your email is never published unless you tick that box with us.</p>
+    </form>
+  </div>
+</div></section>
+<section class="sec"><div class="wrap">
+  <h2 class="h2">Approved partners</h2>
+  <p class="sub" style="margin-top:10px">These servers were reviewed and approved by the F Launcher team.</p>
+  {listed_html_or_empty}
+</div></section></main>
+<script>
+(function(){{
+  var form = document.getElementById('partnerForm');
+  if (!form) return;
+  var err = document.getElementById('pErr'), ok = document.getElementById('pOk'), btn = document.getElementById('pSubmit');
+  var payload = function(){{
+    var out = {{}};
+    ['server_name','server_address','region','player_capacity','contact_name','contact_email',
+     'contact_discord','website','description'].forEach(function(k){{
+      var el = form.querySelector('[name="'+k+'"]');
+      if (el) out[k] = el.value.trim();
+    }});
+    return out;
+  }};
+  var show = function(box, other, text){{ if (other) other.classList.remove('show'); box.textContent = text; box.classList.add('show'); }};
+  form.addEventListener('submit', function(e){{
+    e.preventDefault();
+    btn.disabled = true; btn.textContent = 'Sending...';
+    fetch('/api/partnership/apply', {{
+      method: 'POST', headers: {{ 'content-type': 'application/json' }}, body: JSON.stringify(payload())
+    }}).then(function(r){{ return r.json().then(function(j){{ return [r.status, j]; }}); }})
+      .then(function(pair){{
+        var code = pair[0], data = pair[1];
+        btn.disabled = false; btn.textContent = 'Submit application';
+        if (code === 200 && data.ok) {{
+          form.style.display = 'none';
+          show(ok, err, data.message || 'Application received.');
+          return;
+        }}
+        show(err, ok, (data && (data.message || data.error)) || 'That did not send. Try again.');
+      }}).catch(function(){{
+        btn.disabled = false; btn.textContent = 'Submit application';
+        show(err, ok, 'Network problem - try again in a moment.');
+      }});
+  }});
+}})();
+</script>""".format(
+        styles=_AUTH_STYLES,
+        eyebrow=esc(pw.get("eyebrow", "Partnership")),
+        title=esc(pw.get("title", "Apply for Partnership")),
+        lede=esc(pw.get("lede",
+                       "Run a Minecraft server? Partners get a listing inside F Launcher with a one-click join, "
+                       "a place in our server picker and a direct line to us. Tell us about your world below.")),
+        fields=fields,
+        listed_html_or_empty=listed_html,
+    )
+    return (head(c, "Apply for Partnership - " + s["name"],
+                 "Apply to list your Minecraft server in F Launcher. Approved partners appear on the site with their contact details.",
+                 path="/partnership") + header(c, "/partnership", user=user) + body + footer(c))
+
+
+def support_page(c, user=None):
+    s = c["site"]
+    email = (user or {}).get("email") or ""
+    discord = ((c["faq"].get("help") or {}).get("primary") or {}).get("href", "")
+    fields = "".join([
+        _field("Email", "email", kind="email", required=True, value=email,
+               hint="We reply to this address, so make sure it is one you read."),
+        _field("What is it about?", "category", options=_SUPPORT_CATEGORIES),
+        _field("Subject", "subject", required=True, placeholder="One line: what went wrong?"),
+        _field("Launcher version", "launcher_version", placeholder="e.g. 1.8.0 (Settings shows it)"),
+        _field("Details", "message", required=True, textarea=True,
+               placeholder="What you did, what happened, and what you expected. Paste any error text here."),
+    ])
+    body = """{styles}
+<main id="main"><section class="sec" style="padding-top:46px"><div class="wrap" style="max-width:760px">
+  <span class="eyebrow">Support</span>
+  <h1 class="h2" style="margin-top:14px">Open a support ticket</h1>
+  <p class="sub" style="margin-top:14px">Tell us what broke and it lands in our queue with a ticket number.
+  Every ticket is read by a person, and we reply by email.</p>
+  <p style="margin-top:16px"><a class="btn btn-ghost" href="{discord}" rel="noopener" target="_blank">Or ask on Discord</a></p>
+  <div class="auth-card" style="margin-top:26px" data-testid="support-form-card">
+    <div id="tErr" class="auth-alert auth-alert--err" role="alert"></div>
+    <div id="tOk" class="auth-alert auth-alert--ok" role="status"></div>
+    <form id="ticketForm" novalidate>{fields}
+      <button type="submit" class="auth-btn" id="tSubmit">Send ticket</button>
+      <p class="fine" style="margin-top:12px">Never include your password or card details - we will never ask for them.</p>
+    </form>
+  </div>
+</div></section></main>
+<script>
+(function(){{
+  var form = document.getElementById('ticketForm');
+  if (!form) return;
+  var err = document.getElementById('tErr'), ok = document.getElementById('tOk'), btn = document.getElementById('tSubmit');
+  var show = function(box, other, text){{ if (other) other.classList.remove('show'); box.textContent = text; box.classList.add('show'); }};
+  form.addEventListener('submit', function(e){{
+    e.preventDefault();
+    var out = {{}};
+    ['email','category','subject','launcher_version','message'].forEach(function(k){{
+      var el = form.querySelector('[name="'+k+'"]');
+      if (el) out[k] = el.value.trim();
+    }});
+    btn.disabled = true; btn.textContent = 'Sending...';
+    fetch('/api/support/ticket', {{
+      method: 'POST', headers: {{ 'content-type': 'application/json' }}, body: JSON.stringify(out)
+    }}).then(function(r){{ return r.json().then(function(j){{ return [r.status, j]; }}); }})
+      .then(function(pair){{
+        var code = pair[0], data = pair[1];
+        btn.disabled = false; btn.textContent = 'Send ticket';
+        if (code === 200 && data.ok) {{
+          form.style.display = 'none';
+          show(ok, err, (data.ticket ? 'Ticket ' + data.ticket + ' created. ' : '') + (data.message || 'We have it.'));
+          return;
+        }}
+        show(err, ok, (data && (data.message || data.error)) || 'That did not send. Try again.');
+      }}).catch(function(){{
+        btn.disabled = false; btn.textContent = 'Send ticket';
+        show(err, ok, 'Network problem - try again in a moment.');
+      }});
+  }});
+}})();
+</script>""".format(styles=_AUTH_STYLES, discord=esc(discord or "/partnership"), fields=fields)
+    return (head(c, "Support - " + s["name"],
+                 "Open a support ticket for F Launcher: installs, accounts, payments and in-game problems.",
+                 path="/support") + header(c, "/support", user=user) + body + footer(c))
 
 
 # ----------------------------------------------------------------- pages
@@ -1627,24 +1867,29 @@ def fplus_page(c, user=None, status=None, plans=None):
     s = c["site"]
     plans = plans or {}
     _min = plans.get("minimum_usd")
-    # Never print "$0.00" as a minimum: an unknown floor is not a free one, and claiming so invites a checkout
-    # the gateway will refuse. With no figure, say the honest thing instead.
+    monthly = int(plans.get("rate_cents_per_month") or 299)
+    # Every figure below comes from the payment API, so the page cannot drift from what the invoice charges.
     if isinstance(_min, (int, float)) and _min > 0:
-        minimum_note = (f'<p class="sub" style="margin-top:12px">The gateway\'s minimum payment is '
-                        f'{_money(_min * 100)} per invoice. One month clears it at $5.99; longer periods bring the '
-                        f'effective price down to $2.99 a month.</p>')
+        minimum_note = (f'<p class="sub" style="margin-top:12px">The gateway will not take an invoice below '
+                        f'{_money(_min * 100)} - shorter periods are offered the next one that clears it.</p>')
     else:
-        minimum_note = ('<p class="sub" style="margin-top:12px">The gateway sets a per-invoice minimum, which is why one '
-                        'month is $5.99; longer periods bring the effective price down to $2.99 a month.</p>')
+        minimum_note = ""
     rows = []
     for t in plans.get("tiers", []):
         months = int(t.get("months") or 0)
         cents = int(t.get("price_cents") or 0)
         payable = bool(t.get("payable"))
         per = (cents / months / 100.0) if months else 0
-        badge = "" if payable else '<span class="pill" style="margin-left:8px">below gateway minimum</span>'
+        full = monthly * months
+        save = int(round((full - cents) * 100.0 / full)) if months > 1 and full > 0 else 0
+        if not payable:
+            badge = '<span class="pill" style="margin-left:8px">ask us about this period</span>'
+        elif months > 1 and save >= 1:
+            badge = f'<span class="pill pill--ok" style="margin-left:8px">save {save}%</span>'
+        else:
+            badge = ""
         disabled = "" if (payable and user) else " disabled"
-        note = "Pay in crypto" if payable else "Ask for the longer periods"
+        note = "Pay in crypto" if payable else "Contact us for this period"
         rows.append(f"""<div class="dl-card" data-testid="fplus-tier" data-tier="{esc(t.get('id'))}">
   <div class="dl-os">{icon('star')} {months} month{"" if months == 1 else "s"}{badge}</div>
   <div class="dl-label">{_money(cents)}</div>
@@ -1659,12 +1904,13 @@ def fplus_page(c, user=None, status=None, plans=None):
     body = f"""<main id="main">
 <section class="page-head"><div class="wrap">
   <span class="eyebrow">F+ membership</span>
-  <h1 class="h2" style="margin-top:14px">Every cosmetic. One account. From $2.99 a month.</h1>
+  <h1 class="h2" style="margin-top:14px">Every cosmetic. One account. From {_money(monthly)} a month.</h1>
   <p class="sub" style="margin-top:14px;max-width:640px">F+ unlocks every cosmetic in the launcher and carries the
   same membership into the game. Coin purchases, owned items and your membership are stored on your F Launcher
   account, so signing in anywhere shows the same thing.</p>
-  <p class="sub" style="margin-top:10px;max-width:640px">One month is <b>$5.99</b> — the payment gateway will not take
-  a smaller invoice. Three, six or twelve months cost the same per month as each other, at <b>$2.99 a month</b>.</p>
+  <p class="sub" style="margin-top:10px;max-width:640px">One month is <b>{_money(monthly)}</b>. Three, six and twelve
+  months cost less per month than paying month by month - the badge on each card is the real saving against
+  {_money(monthly)} a month.</p>
   <p class="sub" id="fplusStatus" style="margin-top:10px">{status_html}</p>
 </div></section>
 <section class="sec" style="padding-top:34px"><div class="wrap">
