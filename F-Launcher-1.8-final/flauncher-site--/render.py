@@ -76,6 +76,8 @@ def head(c, page_title=None, description=None, path="/", kind="website", image=N
 <link rel="stylesheet" href="/static/css/site.css">
 <style>:root{{--blue:{esc(s.get('accent', '#1f6bff'))}}}</style>
 {seo_data}
+<script>window.si = window.si || function () {{ (window.siq = window.siq || []).push(arguments); }};</script>
+<script defer src="/_vercel/speed-insights/script.js"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -105,8 +107,9 @@ def header(c, active="", user=None):
     out = []
     nav_list = nav_items(c)
 
+    active_class = ' class="active"'
     nav = "".join(
-        f'<a href="{esc(n.get("href", "#"))}"{" class=\"active\"" if n.get("href") == active else ""}>{esc(n.get("label", ""))}</a>'
+        f'<a href="{esc(n.get("href", "#"))}"{active_class if n.get("href") == active else ""}>{esc(n.get("label", ""))}</a>'
         for n in nav_list
     )
     cta = s.get("headerCta", {})
@@ -313,10 +316,12 @@ def ingame(c):
     chips = "".join(f'<span class="chip">{esc(x)}</span>' for x in d.get("chips", []))
     panel = d.get("mainPanel", {})
     rows = ""
+    dim_style = ' style="opacity:.55"'
+    muted_color = ' style="color:#8b8b95"'
     for it in panel.get("items", []):
         on = str(it.get("state", "")).upper() == "ON"
-        rows += (f'<div class="hud-item"{" style=\"opacity:.55\"" if not on else ""}><i></i>{esc(it.get("name", ""))}'
-                 f'<em{"" if on else " style=\"color:#8b8b95\""}>{esc(it.get("state", ""))}</em></div>')
+        rows += (f'<div class="hud-item"{dim_style if not on else ""}><i></i>{esc(it.get("name", ""))}'
+                 f'<em{"" if on else muted_color}>{esc(it.get("state", ""))}</em></div>')
     caps = d.get("captions", ["", ""])
     img = esc(d.get("image", ""))
     return f"""<section class="sec sec-line" id="ingame"><div class="wrap">
