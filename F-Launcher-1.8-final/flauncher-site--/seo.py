@@ -11,7 +11,7 @@ import re
 
 
 DEFAULT_URL = "https://www.flauncher.site"
-DEFAULT_OG = "/static/img/og.png"
+DEFAULT_OG = "/static/img/og-home.png"
 
 
 def esc(v):
