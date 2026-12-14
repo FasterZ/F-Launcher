@@ -34,7 +34,7 @@ DEFAULTS = {
         "description": "Free Minecraft launcher for Windows and Linux. All versions, Fabric, Forge, NeoForge, Modrinth & CurseForge mods, HUD mods and free server hosting.",
         "url": "https://www.flauncher.site",
         "keywords": "F Launcher, free Minecraft launcher, Minecraft launcher, Fabric, Forge, NeoForge, Quilt, Modrinth, CurseForge, mod launcher, Minecraft server hosting, HUD mods",
-        "ogImage": "/static/img/og.png",
+        "ogImage": "/static/img/og-home.png",
         "twitter": "@flauncher",
         "verification": "",
         "accent": "#1f6bff",
